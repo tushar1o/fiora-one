@@ -1,0 +1,2876 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#071633" />
+<meta name="description" content="Fiora.1 — a premium fintech prototype for clearer credit, spending analytics and calmer repayments. Sample data only." />
+<link rel="icon" href="data:," />
+<title>Fiora.1 — Credit that grows with you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]) { min-height: 2.5rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+  /* ============ Design tokens ============ */
+  :root{
+    --navy:#071633; --navy-2:#0a2150; --ink:#0b1b33; --muted:#5a6b85; --faint:#8a99b2;
+    --blue:#0057ff; --blue-2:#2f7bff; --sky:#eef3ff; --sky-2:#dbe7ff; --line:#e3eaf6;
+    --mint:#12b981; --mint-bg:#e6f7f0; --amber:#e8930c; --amber-bg:#fdf2df;
+    --rose:#e5484d; --rose-bg:#fdecec; --violet:#6d5cff; --violet-bg:#efedff;
+    --bg:#ffffff; --bg-soft:#f6f9ff; --card:#ffffff;
+    --r-lg:28px; --r-md:20px; --r-sm:14px;
+    --shadow:0 20px 50px -18px rgba(7,22,51,.22);
+    --shadow-sm:0 8px 28px -12px rgba(7,22,51,.18);
+    --font-body:"Manrope",system-ui,sans-serif;
+    --font-display:"Sora","Manrope",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--font-body);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.display{font-family:var(--font-display);letter-spacing:-.02em;margin:0}
+  p{margin:0}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  input,select{font-family:inherit}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:3px solid rgba(0,87,255,.45);outline-offset:2px;border-radius:8px}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .view{display:none}
+  .view.active{display:block;animation:viewIn .45s cubic-bezier(.22,.8,.3,1)}
+  @keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ============ Buttons & chips ============ */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:800;font-size:15px;
+    padding:14px 26px;border-radius:999px;transition:transform .18s,box-shadow .18s,background .18s;white-space:nowrap}
+  .btn svg{width:18px;height:18px;flex:none}
+  .btn-primary{background:var(--blue);color:#fff;box-shadow:0 14px 30px -10px rgba(0,87,255,.55)}
+  .btn-primary:hover{background:#0049d6;transform:translateY(-2px)}
+  .btn-navy{background:var(--navy);color:#fff}
+  .btn-navy:hover{background:var(--navy-2);transform:translateY(-2px)}
+  .btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--sky-2);background:var(--bg-soft)}
+  .btn-white{background:#fff;color:var(--navy)}
+  .btn-white:hover{transform:translateY(-2px)}
+  .btn[disabled]{opacity:.55;pointer-events:none}
+  .chip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;padding:7px 13px;border-radius:999px}
+  .chip-blue{background:var(--sky);color:var(--blue)}
+  .chip-mint{background:var(--mint-bg);color:#0a7a56}
+  .chip-amber{background:var(--amber-bg);color:#9a6206}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--blue)}
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--blue);border-radius:2px}
+
+  /* ============ Logo ============ */
+  .logo{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:800;font-size:21px;color:var(--navy)}
+  .logo-mark{width:38px;height:38px;border-radius:12px;background:var(--navy);display:grid;place-items:center;flex:none}
+  .logo-mark svg{width:24px;height:24px}
+  .logo .dot{color:var(--blue)}
+
+  /* ============ Landing nav ============ */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;gap:36px;height:72px}
+  .nav-links{display:flex;gap:30px;margin-left:auto;font-weight:700;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--navy)}
+  .nav-cta{display:flex;gap:10px;align-items:center}
+  .nav-cta .btn{padding:11px 22px;font-size:14.5px}
+  .nav-burger{display:none;margin-left:auto;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);place-items:center}
+  .nav-burger svg{width:22px;height:22px}
+  .mobile-menu{display:none;border-top:1px solid var(--line);padding:14px 24px 20px;background:#fff}
+  .mobile-menu.open{display:block}
+  .mobile-menu a{display:block;padding:12px 4px;font-weight:800;color:var(--navy);border-bottom:1px solid var(--line)}
+  .mobile-menu .btn{width:100%;margin-top:16px}
+
+  /* ============ Hero ============ */
+  .hero{position:relative;overflow:hidden;background:
+    linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:72px 72px;background-position:center top}
+  .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 90% 70% at 50% 0%,transparent 40%,#fff 92%);pointer-events:none}
+  .hero-in{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:84px 24px 96px}
+  .hero h1{font-size:clamp(42px,5.6vw,68px);line-height:1.04;font-weight:800;color:var(--navy)}
+  .hero h1 .accent{color:var(--blue);position:relative;white-space:nowrap}
+  .hero h1 .accent svg{position:absolute;left:0;right:0;bottom:-8px;width:100%;height:12px}
+  .hero-sub{margin-top:26px;font-size:18.5px;line-height:1.6;color:var(--muted);max-width:520px;font-weight:500}
+  .hero-ctas{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap}
+  .hero-note{margin-top:18px;font-size:13.5px;color:var(--faint);font-weight:600;display:flex;align-items:center;gap:8px}
+  .hero-note svg{width:16px;height:16px;color:var(--mint)}
+  .hero-stats{display:flex;gap:0;margin-top:48px;border-top:1px solid var(--line);padding-top:26px;max-width:540px}
+  .hero-stats div{flex:1}
+  .hero-stats div+div{border-left:1px solid var(--line);padding-left:22px}
+  .hero-stats b{font-family:var(--font-display);font-size:24px;color:var(--navy);display:block}
+  .hero-stats span{font-size:13px;color:var(--muted);font-weight:600}
+
+  /* Hero product composition */
+  .hero-visual{position:relative;min-height:520px}
+  .fiora-card{position:absolute;left:2%;top:8%;width:min(430px,88%);aspect-ratio:1.586;border-radius:26px;color:#fff;
+    background:linear-gradient(135deg,#0a2150 0%,#071633 55%,#0b2c6e 100%);box-shadow:0 40px 80px -24px rgba(7,22,51,.5);
+    padding:clamp(20px,4vw,28px);transform:rotate(-5deg);overflow:hidden;z-index:2}
+  .fiora-card .petals{position:absolute;right:-80px;top:-165px;width:300px;height:300px;opacity:.9}
+  .fiora-card .fc-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+  .fiora-card .fc-brand{font-family:var(--font-display);font-weight:800;font-size:19px}
+  .fiora-card .fc-brand .dot{color:#5b97ff}
+  .fiora-card .fc-chip{width:44px;height:32px;border-radius:7px;background:linear-gradient(135deg,#f6d98a,#d9a93f);position:relative;margin-top:clamp(14px,4.5vw,34px)}
+  .fiora-card .fc-chip::after{content:"";position:absolute;inset:7px 0;border-top:1.5px solid rgba(120,85,10,.55);border-bottom:1.5px solid rgba(120,85,10,.55)}
+  .fiora-card .fc-num{margin-top:clamp(10px,3vw,20px);font-family:var(--font-display);font-size:clamp(16px,2.4vw,20px);letter-spacing:.14em;font-weight:600}
+  .fiora-card .fc-bottom{display:flex;justify-content:space-between;align-items:flex-end;margin-top:clamp(12px,3.5vw,26px);position:relative}
+  .fiora-card .fc-label{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#9db6e4;font-weight:700}
+  .fiora-card .fc-value{font-weight:800;font-size:15px;margin-top:3px;letter-spacing:.06em}
+  .mini-panel{position:absolute;right:0;bottom:4%;width:min(330px,80%);background:#fff;border-radius:24px;box-shadow:var(--shadow);
+    padding:22px;z-index:3;border:1px solid var(--line)}
+  .mini-panel h4{margin:0;font-size:13px;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .mini-panel .mp-amount{font-family:var(--font-display);font-size:30px;font-weight:800;color:var(--navy);margin-top:6px}
+  .mini-bars{display:flex;align-items:flex-end;gap:8px;height:74px;margin-top:16px}
+  .mini-bars i{flex:1;border-radius:6px 6px 3px 3px;background:var(--sky-2);display:block}
+  .mini-bars i.hot{background:var(--blue)}
+  .mini-days{display:flex;gap:8px;margin-top:8px}
+  .mini-days span{flex:1;text-align:center;font-size:10.5px;font-weight:800;color:var(--faint)}
+  .float-chip{position:absolute;z-index:4;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);
+    padding:12px 16px;display:flex;align-items:center;gap:11px;font-weight:800;font-size:14px;color:var(--navy)}
+  .float-chip small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+  .float-chip .fc-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}
+  .float-chip .fc-ic svg{width:19px;height:19px}
+  .fc-util{right:2%;top:0;animation:floaty 5s ease-in-out infinite}
+  .fc-bill{left:0;bottom:16%;animation:floaty 6s ease-in-out infinite reverse}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .ring{transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+  .ring .track{stroke:var(--sky-2)}
+  .ring .fill{stroke:var(--blue);stroke-dasharray:88;stroke-dashoffset:63}
+
+  /* ============ Ticker ============ */
+  .ticker{background:var(--navy);color:#cfe0ff;overflow:hidden;padding:18px 0}
+  .ticker-track{display:flex;gap:56px;width:max-content;animation:tick 30s linear infinite;font-family:var(--font-display);font-weight:600;font-size:15px}
+  .ticker-track span{display:flex;align-items:center;gap:56px;white-space:nowrap}
+  .ticker-track i{width:7px;height:7px;border-radius:50%;background:var(--blue-2);flex:none}
+  @keyframes tick{to{transform:translateX(-50%)}}
+
+  /* ============ Sections ============ */
+  section{padding:104px 0}
+  .sec-head{max-width:640px;margin-bottom:56px}
+  .sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+  .sec-head.center .eyebrow::before{display:none}
+  .sec-head h2{font-size:clamp(32px,4vw,46px);line-height:1.12;font-weight:800;color:var(--navy);margin-top:16px}
+  .sec-head p{margin-top:16px;font-size:17px;line-height:1.65;color:var(--muted);font-weight:500}
+
+  /* How it works */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;position:relative}
+  .steps::before{content:"";position:absolute;top:27px;left:6%;right:6%;border-top:2px dashed var(--sky-2)}
+  .step{position:relative;padding-top:4px}
+  .step .step-n{width:54px;height:54px;border-radius:18px;background:var(--navy);color:#fff;display:grid;place-items:center;
+    font-family:var(--font-display);font-weight:800;font-size:19px;position:relative;z-index:1;box-shadow:var(--shadow-sm)}
+  .step:nth-child(2) .step-n{background:var(--blue)}
+  .step:nth-child(3) .step-n{background:var(--violet)}
+  .step:nth-child(4) .step-n{background:var(--mint)}
+  .step h3{font-size:19px;color:var(--navy);margin:20px 0 9px}
+  .step p{color:var(--muted);line-height:1.62;font-size:15px;font-weight:500}
+
+  /* Bento features */
+  .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+  .bento-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:32px;box-shadow:var(--shadow-sm);
+    transition:transform .25s,box-shadow .25s;overflow:hidden;position:relative}
+  .bento-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .bento-card h3{font-size:21px;color:var(--navy);margin:16px 0 9px}
+  .bento-card p{color:var(--muted);line-height:1.62;font-size:15px;font-weight:500}
+  .bento-ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center}
+  .bento-ic svg{width:24px;height:24px}
+  .b-wide{grid-column:span 4}.b-narrow{grid-column:span 2}.b-half{grid-column:span 3}
+  .b-navy{background:linear-gradient(140deg,var(--navy-2),var(--navy));border:0;color:#fff}
+  .b-navy h3{color:#fff}.b-navy p{color:#a9bde0}
+  .b-sky{background:var(--sky);border:0}
+  .bento-chart{margin-top:24px}
+  .limit-meter{margin-top:26px}
+  .limit-meter .lm-row{display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;color:#a9bde0}
+  .limit-meter .lm-row b{color:#fff;font-family:var(--font-display)}
+  .meter{height:12px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:10px;overflow:hidden}
+  .meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue-2),#37e0a0)}
+  .split-demo{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+  .split-demo div{display:flex;justify-content:space-between;align-items:center;background:var(--bg-soft);border:1px solid var(--line);
+    border-radius:14px;padding:12px 16px;font-weight:700;font-size:14.5px;color:var(--navy)}
+  .split-demo span{color:var(--muted);font-weight:600;font-size:13px}
+
+  /* Control split */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+  .split h2{font-size:clamp(32px,4vw,44px);line-height:1.14;font-weight:800;color:var(--navy);margin-top:16px}
+  .split .lead{margin-top:18px;color:var(--muted);font-size:17px;line-height:1.65;font-weight:500}
+  .check-list{margin:32px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:20px}
+  .check-list li{display:flex;gap:15px}
+  .check-list .cl-ic{width:42px;height:42px;flex:none;border-radius:13px;background:var(--mint-bg);color:#0a7a56;display:grid;place-items:center}
+  .check-list .cl-ic svg{width:21px;height:21px}
+  .check-list b{color:var(--navy);font-size:16px;display:block}
+  .check-list span{color:var(--muted);font-size:14.5px;line-height:1.55;font-weight:500}
+  .control-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:30px}
+  .control-card h4{margin:0 0 4px;font-family:var(--font-display);color:var(--navy);font-size:18px}
+  .control-card .cc-sub{color:var(--muted);font-size:13.5px;font-weight:600;margin-bottom:20px}
+  .cc-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-top:1px solid var(--line)}
+  .cc-row .cc-ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none}
+  .cc-row .cc-ic svg{width:20px;height:20px}
+  .cc-row b{color:var(--navy);font-size:15px;display:block}
+  .cc-row span{color:var(--muted);font-size:13px;font-weight:600}
+  .switch{margin-left:auto;width:52px;height:30px;border-radius:99px;background:var(--sky-2);position:relative;transition:background .2s;flex:none;min-height:30px}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(7,22,51,.25);transition:left .2s}
+  .switch.on{background:var(--blue)}
+  .switch.on::after{left:25px}
+
+  /* Security */
+  .security{background:var(--navy);color:#fff;border-radius:44px;margin:0 20px;padding:88px 0;position:relative;overflow:hidden}
+  .security .petals-bg{position:absolute;right:-140px;bottom:-180px;width:480px;height:480px;opacity:.55;pointer-events:none}
+  .security h2{color:#fff}
+  .security .sec-head p{color:#a9bde0}
+  .sec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;position:relative}
+  .sec-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--r-md);padding:28px}
+  .sec-card .bento-ic{background:rgba(47,123,255,.22);color:#8db4ff}
+  .sec-card h3{font-size:18px;margin:16px 0 8px}
+  .sec-card p{color:#a9bde0;line-height:1.62;font-size:14.5px;font-weight:500}
+
+  /* FAQ */
+  .faq{max-width:780px;margin:0 auto}
+  .faq-item{border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:14px;background:#fff;overflow:hidden}
+  .faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:18px;text-align:left;
+    padding:22px 26px;font-weight:800;font-size:16.5px;color:var(--navy)}
+  .faq-q svg{width:20px;height:20px;flex:none;color:var(--blue);transition:transform .3s}
+  .faq-item.open .faq-q svg{transform:rotate(45deg)}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease}
+  .faq-a p{padding:0 26px 24px;color:var(--muted);line-height:1.68;font-size:15px;font-weight:500}
+
+  /* CTA + footer */
+  .cta{background:linear-gradient(135deg,var(--blue),#003bb8);border-radius:44px;margin:0 20px 20px;padding:84px 24px;text-align:center;color:#fff;position:relative;overflow:hidden}
+  .cta h2{font-size:clamp(32px,4.4vw,50px);font-weight:800;line-height:1.12;max-width:680px;margin:0 auto}
+  .cta p{margin:18px auto 34px;color:#c9dcff;font-size:17px;font-weight:500;max-width:520px;line-height:1.6}
+  footer{padding:72px 0 40px}
+  .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:44px}
+  .foot-grid h5{margin:0 0 18px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .foot-grid a{display:block;padding:6px 0;color:var(--muted);font-weight:600;font-size:15px}
+  .foot-grid a:hover{color:var(--blue)}
+  .foot-brand p{color:var(--muted);line-height:1.65;font-size:14.5px;font-weight:500;margin-top:16px;max-width:320px}
+  .foot-base{border-top:1px solid var(--line);margin-top:52px;padding-top:26px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+    color:var(--faint);font-size:13px;font-weight:600;line-height:1.6}
+</style>
+</head>
+<body>
+<style>
+  /* ============ Onboarding ============ */
+  .ob-shell{display:grid;grid-template-columns:400px 1fr;min-height:100vh}
+  .ob-side{background:linear-gradient(165deg,var(--navy-2),var(--navy) 70%);color:#fff;padding:44px 42px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .ob-side .petals-bg{position:absolute;left:-120px;bottom:-150px;width:380px;height:380px;opacity:.5;pointer-events:none}
+  .ob-side .logo{color:#fff}
+  .ob-side .logo-mark{background:rgba(255,255,255,.12)}
+  .ob-side h2{font-size:32px;line-height:1.2;font-weight:800;margin-top:52px;position:relative}
+  .ob-side .ob-sub{color:#a9bde0;line-height:1.65;margin-top:14px;font-weight:500;position:relative}
+  .ob-steps{margin-top:44px;display:flex;flex-direction:column;gap:6px;position:relative}
+  .ob-step{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:14px;color:#8fa8d4;font-weight:700;font-size:15px;transition:background .25s,color .25s}
+  .ob-step .ob-dot{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.28);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+  .ob-step .ob-dot svg{width:15px;height:15px;display:none}
+  .ob-step.current{background:rgba(255,255,255,.09);color:#fff}
+  .ob-step.current .ob-dot{border-color:var(--blue-2);background:var(--blue)}
+  .ob-step.done{color:#cfe0ff}
+  .ob-step.done .ob-dot{border-color:var(--mint);background:var(--mint);color:#fff}
+  .ob-step.done .ob-dot svg{display:block}
+  .ob-step.done .ob-dot em{display:none}
+  .ob-side .ob-foot{margin-top:auto;padding-top:36px;color:#7d97c4;font-size:13px;font-weight:600;line-height:1.6;position:relative}
+  .ob-main{padding:44px 56px 64px;background:var(--bg-soft);display:flex;flex-direction:column}
+  .ob-top{display:flex;align-items:center;gap:18px;max-width:640px;width:100%;margin:0 auto}
+  .ob-back{width:44px;height:44px;border-radius:14px;background:#fff;border:1.5px solid var(--line);display:grid;place-items:center;flex:none}
+  .ob-back svg{width:20px;height:20px}
+  .ob-progress{flex:1;height:8px;border-radius:99px;background:var(--sky-2);overflow:hidden}
+  .ob-progress i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .5s cubic-bezier(.22,.8,.3,1)}
+  .ob-count{font-weight:800;color:var(--muted);font-size:13.5px;white-space:nowrap}
+  .ob-panel{max-width:640px;width:100%;margin:0 auto;padding-top:44px;display:none}
+  .ob-panel.active{display:block;animation:viewIn .4s cubic-bezier(.22,.8,.3,1)}
+  .ob-panel h2{font-size:clamp(28px,3.6vw,38px);font-weight:800;color:var(--navy);line-height:1.15}
+  .ob-panel .ob-lead{color:var(--muted);font-size:16.5px;line-height:1.62;margin-top:14px;font-weight:500}
+  .ob-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:34px;margin-top:32px}
+  .field{margin-bottom:20px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:block;font-weight:800;font-size:14px;color:var(--navy);margin-bottom:9px}
+  .field .hint{font-size:12.5px;color:var(--faint);font-weight:600;margin-top:7px}
+  .field input,.field select{width:100%;padding:15px 17px;border:1.5px solid var(--line);border-radius:14px;font-size:16px;font-weight:600;color:var(--ink);background:#fff;transition:border-color .2s,box-shadow .2s;appearance:none}
+  .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235a6b85' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,87,255,.13)}
+  .field.error input,.field.error select{border-color:var(--rose);box-shadow:0 0 0 4px rgba(229,72,77,.12)}
+  .field .err{display:none;color:var(--rose);font-size:13px;font-weight:700;margin-top:8px}
+  .field.error .err{display:block}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .prefix-wrap{position:relative}
+  .prefix-wrap span{position:absolute;left:17px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--faint)}
+  .prefix-wrap input{padding-left:38px}
+  .pill-group{display:flex;flex-wrap:wrap;gap:10px}
+  .pill{padding:12px 20px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:14.5px;color:var(--muted);transition:all .18s}
+  .pill:hover{border-color:var(--sky-2);color:var(--navy)}
+  .pill.selected{background:var(--navy);border-color:var(--navy);color:#fff}
+  .ob-actions{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+  .ob-actions .btn{flex:1;padding:17px 26px;font-size:16px}
+  .ob-actions .btn-ghost{flex:0 0 auto}
+  .welcome-art{display:flex;gap:14px;margin-top:32px}
+  .welcome-art .wa{flex:1;border-radius:var(--r-md);padding:22px;border:1px solid var(--line);background:#fff}
+  .welcome-art .wa b{font-family:var(--font-display);font-size:22px;color:var(--navy);display:block}
+  .welcome-art .wa span{font-size:13px;color:var(--muted);font-weight:700}
+  .review-row{display:flex;justify-content:space-between;gap:20px;padding:15px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .review-row:last-child{border-bottom:0}
+  .review-row span{color:var(--muted);font-weight:600}
+  .review-row b{color:var(--navy);text-align:right}
+  .review-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 6px}
+  .review-head h3{font-size:16px;color:var(--navy)}
+  .review-head button{color:var(--blue);font-weight:800;font-size:14px;padding:6px 4px}
+  .spinner{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite;flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .confirm-badge{width:92px;height:92px;border-radius:30px;background:var(--mint-bg);color:var(--mint);display:grid;place-items:center;margin-bottom:28px}
+  .confirm-badge svg{width:46px;height:46px}
+
+  /* ============ Credit reveal ============ */
+  .reveal{min-height:100vh;background:radial-gradient(ellipse 80% 60% at 50% -10%,#14337a 0%,var(--navy) 62%);color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 24px;position:relative;overflow:hidden}
+  .reveal .petals-bg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:760px;height:760px;opacity:.35;pointer-events:none}
+  .reveal-inner{position:relative;z-index:2;width:100%;max-width:560px}
+  .reveal .eyebrow{color:#8db4ff;justify-content:center}
+  .reveal .eyebrow::before{background:#8db4ff}
+  .reveal h2{font-size:clamp(30px,4.6vw,44px);font-weight:800;line-height:1.15;margin-top:18px}
+  .reveal-amount{font-family:var(--font-display);font-size:clamp(56px,10vw,92px);font-weight:800;letter-spacing:-.03em;margin-top:26px;line-height:1}
+  .reveal-amount small{font-size:.45em;color:#8db4ff;font-weight:700}
+  .reveal-sub{color:#a9bde0;font-size:16.5px;line-height:1.65;margin:20px auto 0;max-width:460px;font-weight:500}
+  .reveal-card-wrap{perspective:1200px;margin:44px auto 0;max-width:440px}
+  .reveal-card{position:relative;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.22,.8,.3,1)}
+  .reveal-card.flipped{transform:rotateY(180deg)}
+  .reveal-face{backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px}
+  .reveal-back{position:absolute;inset:0;transform:rotateY(180deg);background:#fff;color:var(--ink);padding:26px;text-align:left;
+    display:flex;flex-direction:column;justify-content:center}
+  .reveal-back .rb-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .reveal-back .rb-row:last-child{border-bottom:0}
+  .reveal-back span{color:var(--muted);font-weight:600}
+  .reveal-back b{color:var(--navy)}
+  .reveal-front{position:relative}
+  .reveal-front .fiora-card{position:relative;left:auto;top:auto;width:100%;transform:none}
+  .reveal-actions{display:flex;gap:14px;justify-content:center;margin-top:42px;flex-wrap:wrap}
+  .reveal-actions .btn{padding:16px 32px;font-size:16px}
+  .btn-outline-light{border:1.5px solid rgba(255,255,255,.35);color:#fff}
+  .btn-outline-light:hover{background:rgba(255,255,255,.1)}
+  .confetti{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .confetti i{position:absolute;top:-16px;border-radius:3px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.15}}
+
+  /* ============ App shell / dashboard ============ */
+  .app-shell{display:grid;grid-template-columns:264px 1fr;min-height:100vh;background:var(--bg-soft)}
+  .sidebar{background:#fff;border-right:1px solid var(--line);padding:30px 22px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .side-nav{margin-top:44px;display:flex;flex-direction:column;gap:6px}
+  .side-link{display:flex;align-items:center;gap:13px;padding:13px 16px;border-radius:14px;font-weight:800;font-size:15px;color:var(--muted);text-align:left;width:100%;transition:background .2s,color .2s}
+  .side-link svg{width:21px;height:21px;flex:none}
+  .side-link:hover{background:var(--bg-soft);color:var(--navy)}
+  .side-link.active{background:var(--navy);color:#fff}
+  .side-user{margin-top:auto;display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px}
+  .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+  .side-user b{font-size:14.5px;color:var(--navy);display:block}
+  .side-user span{font-size:12.5px;color:var(--muted);font-weight:600}
+  .app-main{padding:36px 40px 72px;max-width:1120px;width:100%;margin:0 auto}
+  .app-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+  .app-head h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;color:var(--navy)}
+  .app-head p{color:var(--muted);font-weight:600;margin-top:7px;font-size:15px}
+  .head-actions{display:flex;gap:10px;align-items:center}
+  .icon-btn{width:46px;height:46px;border-radius:14px;background:#fff;border:1.5px solid var(--line);display:grid;place-items:center;position:relative}
+  .icon-btn svg{width:21px;height:21px;color:var(--navy)}
+  .icon-btn .dot-badge{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:var(--rose);border:2px solid #fff}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block;animation:viewIn .4s cubic-bezier(.22,.8,.3,1)}
+  .dash-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;box-shadow:var(--shadow-sm)}
+  .panel h3{font-size:17px;color:var(--navy)}
+  .panel .panel-sub{color:var(--muted);font-size:13.5px;font-weight:600;margin-top:5px}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
+  .credit-panel{background:linear-gradient(140deg,var(--navy-2),var(--navy) 75%);color:#fff;border:0;position:relative;overflow:hidden}
+  .credit-panel .petals-bg{position:absolute;right:-90px;top:-110px;width:300px;height:300px;opacity:.6;pointer-events:none}
+  .credit-panel .cp-label{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8db4ff;position:relative}
+  .credit-panel .cp-amount{font-family:var(--font-display);font-size:clamp(38px,4.6vw,52px);font-weight:800;margin-top:10px;position:relative}
+  .credit-panel .cp-row{display:flex;gap:36px;margin-top:26px;position:relative;flex-wrap:wrap}
+  .credit-panel .cp-row span{font-size:12.5px;color:#8fa8d4;font-weight:700;display:block}
+  .credit-panel .cp-row b{font-size:18px;font-family:var(--font-display)}
+  .credit-panel .meter{background:rgba(255,255,255,.16);margin-top:28px;position:relative}
+  .credit-panel .cp-note{margin-top:12px;font-size:13px;color:#a9bde0;font-weight:600;position:relative}
+  .stat-panel .sp-label{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+  .stat-panel .sp-amount{font-family:var(--font-display);font-size:34px;font-weight:800;color:var(--navy);margin-top:12px}
+  .stat-panel .sp-note{margin-top:10px;font-size:13.5px;color:var(--muted);font-weight:600;line-height:1.55}
+  .quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .quick-action{border:1.5px solid var(--line);border-radius:var(--r-md);padding:20px 16px;text-align:left;background:#fff;transition:border-color .2s,transform .2s}
+  .quick-action:hover{border-color:var(--sky-2);transform:translateY(-3px)}
+  .quick-action .qa-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px}
+  .quick-action .qa-ic svg{width:22px;height:22px}
+  .quick-action b{color:var(--navy);font-size:15px;display:block}
+  .quick-action span{color:var(--muted);font-size:12.5px;font-weight:600}
+  .tx-list{display:flex;flex-direction:column}
+  .tx{display:flex;align-items:center;gap:15px;padding:15px 4px;border-bottom:1px solid var(--line)}
+  .tx:last-child{border-bottom:0}
+  .tx-ava{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none;font-family:var(--font-display)}
+  .tx b{color:var(--navy);font-size:15px;display:block}
+  .tx span{color:var(--muted);font-size:13px;font-weight:600}
+  .tx-amt{margin-left:auto;text-align:right}
+  .tx-amt b{font-size:15.5px}
+  .tx-amt span{display:block}
+  .amt-neg{color:var(--navy)}.amt-pos{color:var(--mint)}
+  .filter-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+  .filter-chip{padding:9px 17px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:13.5px;color:var(--muted)}
+  .filter-chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+  .search-wrap{position:relative;min-width:220px;flex:1;max-width:340px}
+  .search-wrap svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--faint)}
+  .search-wrap input{width:100%;padding:13px 16px 13px 44px;border:1.5px solid var(--line);border-radius:14px;font-size:15px;font-weight:600;background:#fff}
+  .search-wrap input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,87,255,.13)}
+  .empty-state{text-align:center;padding:52px 20px;color:var(--muted)}
+  .empty-state .es-ic{width:72px;height:72px;border-radius:22px;background:var(--sky);color:var(--blue);display:grid;place-items:center;margin:0 auto 18px}
+  .empty-state .es-ic svg{width:32px;height:32px}
+  .empty-state b{color:var(--navy);font-family:var(--font-display);font-size:18px;display:block;margin-bottom:8px}
+  .empty-state p{font-weight:500;font-size:14.5px;line-height:1.6}
+  .skeleton{border-radius:var(--r-lg);background:linear-gradient(100deg,#e8eef8 40%,#f5f8fd 50%,#e8eef8 60%);background-size:200% 100%;animation:shimmer 1.2s infinite}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  .bottom-nav{display:none}
+
+  /* Charts */
+  .chart-box{position:relative}
+  .chart-box svg{width:100%;height:auto;display:block;overflow:visible}
+  .bar-rect{transition:opacity .15s;cursor:pointer}
+  .bar-rect:hover{opacity:.78}
+  .chart-tip{position:fixed;z-index:200;pointer-events:none;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;
+    font-size:13px;font-weight:700;box-shadow:var(--shadow);opacity:0;transition:opacity .15s;transform:translate(-50%,calc(-100% - 12px));white-space:nowrap}
+  .chart-tip.show{opacity:1}
+  .chart-tip b{font-family:var(--font-display);font-size:15px;display:block}
+  .chart-tip span{color:#a9bde0;font-size:11.5px}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;font-weight:800;color:var(--muted)}
+  .legend i{width:11px;height:11px;border-radius:4px;display:inline-block;margin-right:7px;vertical-align:-1px}
+  .seg{display:inline-flex;background:var(--sky);border-radius:999px;padding:4px}
+  .seg button{padding:8px 18px;border-radius:999px;font-weight:800;font-size:13.5px;color:var(--muted);min-height:36px}
+  .seg button.active{background:#fff;color:var(--navy);box-shadow:var(--shadow-sm)}
+  .donut-wrap{display:flex;align-items:center;gap:30px;flex-wrap:wrap}
+  .donut-box{position:relative;width:196px;height:196px;flex:none;margin:0 auto}
+  .donut-box svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .donut-center b{font-family:var(--font-display);font-size:24px;color:var(--navy)}
+  .donut-center span{font-size:11.5px;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .cat-list{flex:1;min-width:220px;display:flex;flex-direction:column;gap:4px}
+  .cat-row{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:12px;width:100%;text-align:left}
+  .cat-row:hover{background:var(--bg-soft)}
+  .cat-row i{width:12px;height:12px;border-radius:4px;flex:none}
+  .cat-row b{color:var(--navy);font-size:14.5px}
+  .cat-row span{color:var(--muted);font-size:13px;font-weight:600}
+  .cat-row .cat-amt{margin-left:auto;font-weight:800;color:var(--navy);font-size:14.5px}
+  .insight{display:flex;gap:14px;background:var(--sky);border-radius:var(--r-md);padding:18px 20px;margin-top:22px}
+  .insight svg{width:22px;height:22px;color:var(--blue);flex:none;margin-top:2px}
+  .insight p{font-size:14.5px;line-height:1.6;color:var(--navy);font-weight:600}
+  .insight p b{font-weight:800}
+
+  /* Modal & toast */
+  .modal-back{position:fixed;inset:0;background:rgba(7,22,51,.55);backdrop-filter:blur(4px);z-index:150;display:none;align-items:flex-end;justify-content:center}
+  .modal-back.open{display:flex}
+  .modal{background:#fff;border-radius:28px 28px 0 0;width:100%;max-width:520px;padding:34px;animation:sheetUp .35s cubic-bezier(.22,.8,.3,1);
+    padding-bottom:max(34px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));max-height:88vh;overflow:auto}
+  @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  @media(min-width:640px){.modal-back{align-items:center;padding:24px}.modal{border-radius:28px}}
+  .modal h3{font-size:22px;color:var(--navy)}
+  .modal .modal-sub{color:var(--muted);font-weight:500;line-height:1.6;margin-top:10px;font-size:15px}
+  .modal .ob-actions{margin-top:28px}
+  .amount-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+  .amount-choices button{border:1.5px solid var(--line);border-radius:14px;padding:16px 8px;font-weight:800;color:var(--navy);font-size:15px;background:#fff}
+  .amount-choices button.selected{border-color:var(--blue);background:var(--sky);color:var(--blue)}
+  .toast{position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,calc(100% + 48px));width:max-content;
+    background:var(--navy);color:#fff;border-radius:16px;padding:16px 22px;font-weight:700;font-size:14.5px;z-index:300;
+    display:flex;align-items:center;gap:11px;box-shadow:var(--shadow);opacity:0;visibility:hidden;transition:transform .4s cubic-bezier(.22,.8,.3,1),opacity .3s,visibility 0s .45s;max-width:calc(100vw - 40px)}
+  .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .4s cubic-bezier(.22,.8,.3,1),opacity .3s,visibility 0s}
+  .toast svg{width:20px;height:20px;color:#37e0a0;flex:none}
+
+  /* ============ Responsive ============ */
+  @media(max-width:1020px){
+    .hero-in{grid-template-columns:1fr;gap:70px;padding-top:60px}
+    .hero-visual{min-height:480px;max-width:560px}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .steps::before{display:none}
+    .split{grid-template-columns:1fr;gap:48px}
+    .sec-grid{grid-template-columns:1fr}
+    .ob-shell{grid-template-columns:1fr}
+    .ob-side{padding:30px 28px}
+    .ob-side h2,.ob-side .ob-sub,.ob-steps,.ob-side .ob-foot{display:none}
+    .ob-main{padding:28px 22px 56px}
+    .app-shell{grid-template-columns:1fr}
+    .sidebar{display:none}
+    .app-main{padding:28px 20px 120px}
+    .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:100;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
+      border-top:1px solid var(--line);padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--faint);padding:7px 2px;border-radius:14px}
+    .bottom-nav button svg{width:23px;height:23px}
+    .bottom-nav button.active{color:var(--blue);background:var(--sky)}
+    .span-4,.span-5,.span-7,.span-8{grid-column:span 12}
+    .quick-grid{grid-template-columns:repeat(2,1fr)}
+    .toast{bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+  @media(max-width:760px){
+    .nav-links,.nav-cta{display:none}
+    .nav-in{gap:16px}
+    .nav-burger{display:grid}
+    section{padding:72px 0}
+    .b-wide,.b-narrow,.b-half{grid-column:span 6}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .security,.cta{margin:0 12px;border-radius:32px}
+    .cta{margin-bottom:12px}
+    .field-row{grid-template-columns:1fr}
+    .hero-stats div+div{padding-left:14px}
+    .hero-stats b{font-size:19px}
+    .welcome-art{flex-direction:column}
+    .ob-card{padding:26px 22px}
+    .panel{padding:24px 20px}
+    .fc-bill{bottom:2%}
+    .hero-visual{min-height:440px}
+    .reveal-front .fiora-card{aspect-ratio:1.34}
+    .reveal-back{padding:18px 20px}
+    .reveal-back .rb-row{padding:7px 0;font-size:13.5px}
+  }
+  .limit-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .limit-ctl label{display:flex;justify-content:space-between;gap:12px;font-weight:800;color:var(--navy);font-size:14.5px;margin-bottom:12px}
+  .limit-ctl label output{color:var(--blue);font-variant-numeric:tabular-nums}
+  .limit-ctl input[type=range]{width:100%;accent-color:var(--blue);height:28px;cursor:pointer}
+  .limit-ctl p{color:var(--muted);font-size:13px;font-weight:600;line-height:1.55}
+  .frozen-badge{display:none;position:absolute;inset:0;place-items:center;background:rgba(7,22,51,.45);color:#fff;
+    font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:.08em;text-transform:uppercase;z-index:5}
+  .fiora-card.frozen{filter:grayscale(.75)}
+  .fiora-card.frozen .frozen-badge{display:grid}
+  @media(max-width:760px){.limit-controls{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
+</style>
+
+<!-- ===== SVG sprite: logo, petal motif, icons ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo-petals" viewBox="0 0 24 24">
+    <path d="M12 21c-4.5-2.6-6.8-6-6.8-10.2C5.2 7 7.4 4 12 2.4c4.6 1.6 6.8 4.6 6.8 8.4C18.8 15 16.5 18.4 12 21Z" fill="#2f7bff"/>
+    <path d="M12 21c-2.2-3-3.3-6.2-3.3-9.6 0-3 1.1-5.8 3.3-8 2.2 2.2 3.3 5 3.3 8 0 3.4-1.1 6.6-3.3 9.6Z" fill="#fff"/>
+    <path d="M12 21c-1-2.4-1.5-4.8-1.5-7.2 0-2.2.5-4.3 1.5-6 1 1.7 1.5 3.8 1.5 6 0 2.4-.5 4.8-1.5 7.2Z" fill="#12b981"/>
+  </symbol>
+  <symbol id="petals" viewBox="0 0 200 200">
+    <g fill="none" stroke="#2f7bff" stroke-width="1.4">
+      <path d="M100 190C55 160 32 122 32 78 32 44 56 18 100 8c44 10 68 36 68 70 0 44-23 82-68 112Z" opacity=".55"/>
+      <path d="M100 190C72 152 58 116 58 80c0-32 14-58 42-72 28 14 42 40 42 72 0 36-14 72-42 110Z" opacity=".75"/>
+      <path d="M100 190C86 156 79 122 79 88c0-28 7-52 21-66 14 14 21 38 21 66 0 34-7 68-21 102Z"/>
+    </g>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></g></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></g></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></g></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.6v5.6c0 4.6-3 7.7-7 9.3-4-1.6-7-4.7-7-9.3V5.6Z"/><path d="m9 11.6 2.2 2.2L15.4 9.6"/></g></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H11L9.8 21.5 18.5 10H12Z"/></g></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></g></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3v9h9"/><path d="M20.2 15.5A9 9 0 1 1 8.5 3.8"/></g></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></g></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.5 3.5 0 0 1 0 6.2M17.8 15.3c1.7.7 2.8 2.3 3.2 4.7"/></g></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></g></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 8-7 8 7M6.5 9.5V20h11V9.5"/></g></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></g></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5"/></g></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.7 3.9 9S14.6 18.4 12 21c-2.6-2.6-3.9-5.7-3.9-9S9.4 5.6 12 3Z"/></g></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11V3.5M4 7.5V18a2.5 2.5 0 0 0 2.5 2.5h13A1.5 1.5 0 0 0 21 19v-8.5a1.5 1.5 0 0 0-1.5-1.5h-13A2.5 2.5 0 0 1 4 6.5"/><circle cx="16.8" cy="14.8" r="1.2" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9.5 8h5M9.5 12h5"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></g></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></g></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 16.5 6-6 4 4 7-7.5"/><path d="M15 7h5.5v5.5"/></g></symbol>
+  <symbol id="i-percent" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.8"/><circle cx="16.5" cy="16.5" r="2.8"/></g></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 16.5l.8 2.2 2.2.8-2.2.8L19 22.5l-.8-2.2-2.2-.8 2.2-.8Z"/></g></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></g></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20h-5M10 8l-4 4 4 4M6 12h11"/></g></symbol>
+</svg>
+
+<!-- ============================================================= LANDING -->
+<div class="view active" id="view-landing">
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="logo" href="#" data-nav="landing" aria-label="Fiora.1 home">
+        <span class="logo-mark"><svg><use href="#logo-petals"/></svg></span><span>Fiora<span class="dot">.1</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#control">Control</a>
+        <a href="#security">Security</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-cta">
+        <button class="btn btn-ghost" data-action="open-dashboard">View dashboard</button>
+        <button class="btn btn-primary" data-action="start-onboarding">Check eligibility</button>
+      </div>
+      <button class="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#how">How it works</a><a href="#features">Features</a><a href="#control">Control</a>
+      <a href="#security">Security</a><a href="#faq">FAQ</a>
+      <button class="btn btn-primary" data-action="start-onboarding">Check eligibility</button>
+      <button class="btn btn-ghost" data-action="open-dashboard">View dashboard demo</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <span class="chip chip-blue"><svg width="15" height="15"><use href="#i-spark"/></svg> Credit, redesigned for everyday India</span>
+        <h1 style="margin-top:24px">Credit that<br><span class="accent">grows<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C60 3 140 3 197 8" fill="none" stroke="#12b981" stroke-width="5" stroke-linecap="round"/></svg></span> with you.</h1>
+        <p class="hero-sub">One card for spending, splitting and staying in control. See your limit clearly, track every rupee, and repay on a schedule that fits your month — no fine-print surprises.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary" data-action="start-onboarding">Check my eligibility <svg><use href="#i-arrow"/></svg></button>
+          <button class="btn btn-ghost" data-action="open-dashboard">Explore the dashboard</button>
+        </div>
+        <p class="hero-note"><svg><use href="#i-shield"/></svg> Interactive prototype with sample data — no real money, no real lending.</p>
+        <div class="hero-stats">
+          <div><b class="num">₹1,50,000</b><span>Sample credit limit</span></div>
+          <div><b class="num">5 steps</b><span>Guided onboarding</span></div>
+          <div><b class="num">₹0</b><span>Joining fee in demo</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="float-chip fc-util">
+          <svg class="ring" width="40" height="40" viewBox="0 0 40 40"><circle class="track" cx="20" cy="20" r="14"/><circle class="fill" id="heroRingFill" cx="20" cy="20" r="14"/></svg>
+          <div><span id="heroUtilPct">28% used</span><small id="heroUtilNote">Healthy utilisation</small></div>
+        </div>
+        <div class="fiora-card">
+          <svg class="petals"><use href="#petals"/></svg>
+          <div class="fc-top">
+            <span class="fc-brand">Fiora<span class="dot">.1</span></span>
+            <svg width="26" height="26" style="color:#8db4ff"><use href="#i-zap"/></svg>
+          </div>
+          <div class="fc-chip"></div>
+          <div class="fc-num num">5312&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;4021</div>
+          <div class="fc-bottom">
+            <div><div class="fc-label">Card holder</div><div class="fc-value">AARAV SHARMA</div></div>
+            <div><div class="fc-label">Valid thru</div><div class="fc-value num">12/29</div></div>
+          </div>
+        </div>
+        <div class="float-chip fc-bill">
+          <span class="fc-ic" style="background:var(--amber-bg);color:var(--amber)"><svg><use href="#i-cal"/></svg></span>
+          <div>Bill due 5 Jan<small id="heroBillSmall">₹42,380 outstanding</small></div>
+        </div>
+        <div class="mini-panel">
+          <h4>December spending</h4>
+          <div class="mp-amount num">₹38,450</div>
+          <div class="mini-bars">
+            <i style="height:47%"></i><i style="height:37%"></i><i style="height:55%"></i><i style="height:50%"></i><i style="height:72%"></i><i class="hot" style="height:100%"></i><i style="height:65%"></i>
+          </div>
+          <div class="mini-days"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack">
+      <span>Transparent limits <i></i> Split any bill <i></i> Real-time spending insights <i></i> Flexible repayments <i></i> Freeze in one tap <i></i> No hidden charges <i></i></span>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">How it works</span>
+        <h2>From application to first spend, in four calm steps</h2>
+        <p>No branch visits, no paperwork marathons. The whole journey is designed to be finished on your phone, in one sitting.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-n">1</div><h3>Tell us about you</h3><p>A short, guided form covering your profile, work and finances — with clear reasons for every question.</p></div>
+        <div class="step"><div class="step-n">2</div><h3>See your limit</h3><p>Your approved limit is revealed upfront, with the rate, billing cycle and fees explained in plain language.</p></div>
+        <div class="step"><div class="step-n">3</div><h3>Spend with clarity</h3><p>Every transaction is categorised instantly, so you always know where the month is going.</p></div>
+        <div class="step"><div class="step-n">4</div><h3>Repay your way</h3><p>Pay in full, pay the minimum, or split a big purchase — reminders keep due dates stress-free.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features bento -->
+  <section id="features" style="background:var(--bg-soft);padding-top:96px;padding-bottom:96px">
+    <div class="wrap">
+      <div class="sec-head center">
+        <span class="eyebrow">Why Fiora.1</span>
+        <h2>Built to make credit feel simple</h2>
+        <p>Everything a modern credit product should show you — and nothing it shouldn't hide.</p>
+      </div>
+      <div class="bento">
+        <article class="bento-card b-wide b-navy">
+          <span class="bento-ic" style="background:rgba(47,123,255,.25);color:#8db4ff"><svg><use href="#i-wallet"/></svg></span>
+          <h3>Your limit, always in plain sight</h3>
+          <p>Available credit, outstanding balance and utilisation update in real time. You will never have to guess how much room you have left.</p>
+          <div class="limit-meter">
+            <div class="lm-row"><span id="bentoUsed">Used ₹42,380</span><b id="bentoAvail">₹1,07,620 available</b></div>
+            <div class="meter"><i id="bentoMeter" style="width:28%"></i></div>
+            <div class="lm-row" style="margin-top:10px"><span id="bentoUtilPct">28% of ₹1,50,000 limit</span><span id="bentoUtilNote">Healthy range</span></div>
+          </div>
+        </article>
+        <article class="bento-card b-narrow">
+          <span class="bento-ic" style="background:var(--mint-bg);color:#0a7a56"><svg><use href="#i-percent"/></svg></span>
+          <h3>Honest pricing</h3>
+          <p>Rate, fees and charges shown before you confirm — never buried in a PDF.</p>
+        </article>
+        <article class="bento-card b-narrow">
+          <span class="bento-ic" style="background:var(--violet-bg);color:var(--violet)"><svg><use href="#i-users"/></svg></span>
+          <h3>Split any bill</h3>
+          <p>Turn a big purchase into easy monthly parts, right from the transaction.</p>
+          <div class="split-demo">
+            <div>3 months <span>₹3,953/mo</span></div>
+            <div>6 months <span>₹2,014/mo</span></div>
+          </div>
+        </article>
+        <article class="bento-card b-half b-sky">
+          <span class="bento-ic" style="background:#fff;color:var(--blue)"><svg><use href="#i-chart"/></svg></span>
+          <h3>Spending analytics that actually help</h3>
+          <p>Weekly and monthly views, category breakdowns and income-versus-expenses — so patterns are obvious, not buried.</p>
+          <div class="bento-chart" id="bentoChart"></div>
+        </article>
+        <article class="bento-card b-half">
+          <span class="bento-ic" style="background:var(--amber-bg);color:var(--amber)"><svg><use href="#i-bell"/></svg></span>
+          <h3>Gentle, timely reminders</h3>
+          <p>Due-date nudges before it matters, utilisation alerts before it hurts your score, and a monthly summary you'll actually read.</p>
+          <div class="split-demo">
+            <div>Bill due in 3 days <span>5 Jan</span></div>
+            <div>Utilisation crossed 30% <span>Alert on</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Control -->
+  <section id="control">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">You're in control</span>
+        <h2>Every switch that matters, one tap away</h2>
+        <p class="lead">Lost your card? Travelling abroad? Shopping online at 2 a.m.? Fiora.1 puts the controls where your thumb already is. Try the toggles — they work.</p>
+        <ul class="check-list">
+          <li><span class="cl-ic"><svg><use href="#i-snow"/></svg></span><div><b>Freeze instantly</b><span>Pause all spending the moment something feels off, and unfreeze just as fast.</span></div></li>
+          <li><span class="cl-ic"><svg><use href="#i-sliders"/></svg></span><div><b>Set your own limits</b><span>Cap online, ATM and international spends separately, per day or per transaction.</span></div></li>
+          <li><span class="cl-ic"><svg><use href="#i-eye"/></svg></span><div><b>See everything</b><span>Instant alerts for every transaction, with merchant, category and running balance.</span></div></li>
+        </ul>
+      </div>
+      <div class="control-card" id="controlCard">
+        <h4>Card controls</h4>
+        <p class="cc-sub">Fiora.1 card •••• 4021</p>
+        <div class="cc-row">
+          <span class="cc-ic" style="background:var(--sky);color:var(--blue)"><svg><use href="#i-snow"/></svg></span>
+          <div><b>Freeze card</b><span>Blocks all new transactions</span></div>
+          <button class="switch" data-control="Freeze card" aria-label="Toggle freeze card" aria-pressed="false"></button>
+        </div>
+        <div class="cc-row">
+          <span class="cc-ic" style="background:var(--mint-bg);color:#0a7a56"><svg><use href="#i-globe"/></svg></span>
+          <div><b>International use</b><span>Online &amp; in-store, abroad</span></div>
+          <button class="switch on" data-control="International use" aria-label="Toggle international use" aria-pressed="true"></button>
+        </div>
+        <div class="cc-row">
+          <span class="cc-ic" style="background:var(--violet-bg);color:var(--violet)"><svg><use href="#i-card"/></svg></span>
+          <div><b>Online payments</b><span>E-commerce and subscriptions</span></div>
+          <button class="switch on" data-control="Online payments" aria-label="Toggle online payments" aria-pressed="true"></button>
+        </div>
+        <div class="cc-row">
+          <span class="cc-ic" style="background:var(--amber-bg);color:var(--amber)"><svg><use href="#i-bell"/></svg></span>
+          <div><b>Transaction alerts</b><span>Instant notification, every spend</span></div>
+          <button class="switch on" data-control="Transaction alerts" aria-label="Toggle transaction alerts" aria-pressed="true"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security -->
+  <div class="security" id="security">
+    <svg class="petals-bg"><use href="#petals"/></svg>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow" style="color:#8db4ff">Security &amp; trust</span>
+        <h2>Designed like your money depends on it</h2>
+        <p>Because in a real launch, it would. Fiora.1 is a design prototype — but the security thinking is production-grade.</p>
+      </div>
+      <div class="sec-grid">
+        <article class="sec-card"><span class="bento-ic"><svg><use href="#i-lock"/></svg></span><h3>Encrypted end to end</h3><p>Data in transit and at rest would be encrypted with bank-grade standards, with tokenised card details — never stored in plain text.</p></article>
+        <article class="sec-card"><span class="bento-ic"><svg><use href="#i-eye"/></svg></span><h3>Fraud watch, 24×7</h3><p>Unusual patterns — a new city, a sudden spike — would trigger instant alerts and one-tap freeze before damage is done.</p></article>
+        <article class="sec-card"><span class="bento-ic"><svg><use href="#i-shield"/></svg></span><h3>Regulated by design</h3><p>A real launch would operate through an RBI-licensed bank or NBFC partner, with KYC, fair-lending disclosures and grievance redressal built in.</p></article>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head center">
+        <span class="eyebrow">Questions</span>
+        <h2>Everything you'd ask before applying</h2>
+      </div>
+      <div class="faq" id="faqList">
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">Is Fiora.1 a real bank or lender?<svg><use href="#i-plus"/></svg></button>
+          <div class="faq-a"><p>No. Fiora.1 is currently a UI/UX prototype built to explore how a modern credit product should feel. It does not hold deposits, issue real cards, or lend money. All balances, limits and transactions shown are sample data.</p></div></div>
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">What would I need to apply in a real launch?<svg><use href="#i-plus"/></svg></button>
+          <div class="faq-a"><p>Typically: PAN, Aadhaar-based KYC, proof of income and a credit history check, completed through a licensed lending partner. The onboarding flow in this prototype mirrors that journey using sample details only — please don't enter real sensitive information.</p></div></div>
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">How is the credit limit decided?<svg><use href="#i-plus"/></svg></button>
+          <div class="faq-a"><p>In a production product, limits are based on income, existing obligations and credit score, and reviewed periodically. In this prototype, the ₹1,50,000 limit is a fixed sample so you can explore the full experience.</p></div></div>
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">What charges would apply?<svg><use href="#i-plus"/></svg></button>
+          <div class="faq-a"><p>The demo shows ₹0 joining fee and a sample APR on the reveal screen. A real product would disclose interest, late fees and other charges upfront in a Key Facts Statement, as required for regulated lending in India.</p></div></div>
+        <div class="faq-item"><button class="faq-q" aria-expanded="false">Can I try the dashboard without onboarding?<svg><use href="#i-plus"/></svg></button>
+          <div class="faq-a"><p>Yes — tap “View dashboard” anywhere on this page to jump straight into the sample account, with spending analytics, transactions and quick actions.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta">
+    <svg class="petals-bg" style="position:absolute;right:-120px;top:-160px;width:420px;height:420px;opacity:.35"><use href="#petals"/></svg>
+    <div style="position:relative">
+      <h2>See what your credit could feel like</h2>
+      <p>Walk through the full journey — onboarding, limit reveal and dashboard — in about two minutes.</p>
+      <button class="btn btn-white" data-action="start-onboarding">Start the demo <svg><use href="#i-arrow"/></svg></button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="#" data-nav="landing"><span class="logo-mark"><svg><use href="#logo-petals"/></svg></span><span>Fiora<span class="dot">.1</span></span></a>
+          <p>A premium fintech prototype exploring simpler borrowing, clearer credit and calmer personal finance.</p>
+        </div>
+        <div><h5>Product</h5><a href="#features">Features</a><a href="#how">How it works</a><a href="#control">Card controls</a><button data-action="open-dashboard" style="padding:6px 0;color:var(--muted);font-weight:600;font-size:15px">Dashboard demo</button></div>
+        <div><h5>Company</h5><a href="#security">Security</a><a href="#faq">FAQ</a><button data-action="start-onboarding" style="padding:6px 0;color:var(--muted);font-weight:600;font-size:15px">Check eligibility</button></div>
+        <div><h5>Legal</h5><a href="#faq">Prototype notice</a><a href="#security">Regulatory approach</a><a href="#faq">Charges &amp; fees</a></div>
+      </div>
+      <div class="foot-base">
+        <span>© 2026 Fiora.1 — design prototype. Not a bank, NBFC or lender; no real financial services are offered.</span>
+        <span>All figures shown are sample data.</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================= ONBOARDING -->
+<div class="view" id="view-onboarding">
+  <div class="ob-shell">
+    <aside class="ob-side">
+      <svg class="petals-bg"><use href="#petals"/></svg>
+      <a class="logo" href="#" data-nav="landing"><span class="logo-mark"><svg><use href="#logo-petals"/></svg></span><span>Fiora<span class="dot" style="color:#5b97ff">.1</span></span></a>
+      <h2>Let's set up<br>your account</h2>
+      <p class="ob-sub">Five short steps. We explain why we ask, and you can review everything before confirming.</p>
+      <div class="ob-steps" id="obSteps">
+        <div class="ob-step" data-step-dot="0"><span class="ob-dot"><em>1</em><svg><use href="#i-check"/></svg></span>Welcome</div>
+        <div class="ob-step" data-step-dot="1"><span class="ob-dot"><em>2</em><svg><use href="#i-check"/></svg></span>Your profile</div>
+        <div class="ob-step" data-step-dot="2"><span class="ob-dot"><em>3</em><svg><use href="#i-check"/></svg></span>Work &amp; income</div>
+        <div class="ob-step" data-step-dot="3"><span class="ob-dot"><em>4</em><svg><use href="#i-check"/></svg></span>Finances</div>
+        <div class="ob-step" data-step-dot="4"><span class="ob-dot"><em>5</em><svg><use href="#i-check"/></svg></span>Review</div>
+      </div>
+      <p class="ob-foot">Prototype only — sample details, saved only in this browser, never sent to a server.</p>
+    </aside>
+
+    <main class="ob-main">
+      <div class="ob-top">
+        <button class="ob-back" id="obBack" aria-label="Go back"><svg><use href="#i-back"/></svg></button>
+        <div class="ob-progress" role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="obProgressWrap"><i id="obProgressBar" style="width:0%"></i></div>
+        <span class="ob-count" id="obCount">Step 1 of 5</span>
+      </div>
+
+      <!-- Step 0: Welcome -->
+      <section class="ob-panel" data-panel="0">
+        <span class="chip chip-blue">Welcome to Fiora.1</span>
+        <h2 style="margin-top:20px">Credit that grows<br>with you starts here</h2>
+        <p class="ob-lead">Answer a few questions and we'll walk you through a sample eligibility check, ending with your credit-limit reveal. It takes about two minutes.</p>
+        <div class="welcome-art">
+          <div class="wa"><b class="num">₹1,50,000</b><span>Sample limit in this demo</span></div>
+          <div class="wa"><b class="num">₹0</b><span>Joining fee shown upfront</span></div>
+          <div class="wa"><b class="num">5 steps</b><span>Guided, no paperwork</span></div>
+        </div>
+        <div class="ob-actions">
+          <button class="btn btn-primary" data-ob-next>Get started <svg><use href="#i-arrow"/></svg></button>
+          <button class="btn btn-ghost" id="fillSample">Use sample details</button>
+        </div>
+        <p class="hero-note" style="margin-top:22px"><svg><use href="#i-lock"/></svg> Sample data only — never enter real PAN, Aadhaar or bank details here.</p>
+      </section>
+
+      <!-- Step 1: Profile -->
+      <section class="ob-panel" data-panel="1">
+        <h2>Tell us about yourself</h2>
+        <p class="ob-lead">Your name appears on the card and dashboard. Contact details are where statements and alerts would go.</p>
+        <form class="ob-card" id="formProfile" novalidate>
+          <div class="field" data-field="fullName">
+            <label for="f-name">Full name</label>
+            <input id="f-name" name="fullName" type="text" autocomplete="name" placeholder="e.g. Aarav Sharma">
+            <p class="err">Please enter your full name (at least 3 characters).</p>
+          </div>
+          <div class="field-row">
+            <div class="field" data-field="email">
+              <label for="f-email">Email address</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+              <p class="err">Enter a valid email address.</p>
+            </div>
+            <div class="field" data-field="phone">
+              <label for="f-phone">Mobile number</label>
+              <input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98765 43210" maxlength="13">
+              <p class="err">Enter a valid 10-digit mobile number.</p>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field" data-field="city">
+              <label for="f-city">City</label>
+              <input id="f-city" name="city" type="text" placeholder="e.g. Bengaluru">
+              <p class="err">Please enter your city.</p>
+            </div>
+            <div class="field" data-field="dob">
+              <label for="f-dob">Date of birth</label>
+              <input id="f-dob" name="dob" type="date">
+              <p class="err">You must be 18 or older to continue.</p>
+            </div>
+          </div>
+        </form>
+        <div class="ob-actions"><button class="btn btn-ghost" data-ob-back>Back</button><button class="btn btn-primary" data-ob-next>Continue <svg><use href="#i-arrow"/></svg></button></div>
+      </section>
+
+      <!-- Step 2: Work -->
+      <section class="ob-panel" data-panel="2">
+        <h2>Your work &amp; income</h2>
+        <p class="ob-lead">Income stability helps set a responsible limit — one you can comfortably repay.</p>
+        <form class="ob-card" id="formWork" novalidate>
+          <div class="field" data-field="employment">
+            <label>Employment type</label>
+            <div class="pill-group" data-pill-group="employment">
+              <button type="button" class="pill" data-value="Salaried">Salaried</button>
+              <button type="button" class="pill" data-value="Self-employed">Self-employed</button>
+              <button type="button" class="pill" data-value="Business owner">Business owner</button>
+              <button type="button" class="pill" data-value="Freelancer">Freelancer</button>
+              <button type="button" class="pill" data-value="Student">Student</button>
+            </div>
+            <p class="err">Please choose your employment type.</p>
+          </div>
+          <div class="field" data-field="employer">
+            <label for="f-employer">Employer / business name</label>
+            <input id="f-employer" name="employer" type="text" placeholder="e.g. Northwind Technologies">
+            <p class="err">Please enter your employer or business name.</p>
+          </div>
+          <div class="field-row">
+            <div class="field" data-field="income">
+              <label for="f-income">Monthly take-home income</label>
+              <div class="prefix-wrap"><span>₹</span><input id="f-income" name="income" type="text" inputmode="numeric" placeholder="85,000"></div>
+              <p class="err">Enter a monthly income of at least ₹10,000.</p>
+            </div>
+            <div class="field" data-field="experience">
+              <label for="f-exp">Work experience</label>
+              <select id="f-exp" name="experience">
+                <option value="">Select…</option>
+                <option>Less than 1 year</option><option>1–3 years</option><option>3–5 years</option>
+                <option>5–10 years</option><option>10+ years</option>
+              </select>
+              <p class="err">Please select your experience.</p>
+            </div>
+          </div>
+        </form>
+        <div class="ob-actions"><button class="btn btn-ghost" data-ob-back>Back</button><button class="btn btn-primary" data-ob-next>Continue <svg><use href="#i-arrow"/></svg></button></div>
+      </section>
+
+      <!-- Step 3: Finances -->
+      <section class="ob-panel" data-panel="3">
+        <h2>A quick look at your finances</h2>
+        <p class="ob-lead">Existing obligations and credit history shape the limit we can responsibly offer.</p>
+        <form class="ob-card" id="formFinance" novalidate>
+          <div class="field-row">
+            <div class="field" data-field="emi">
+              <label for="f-emi">Existing monthly EMIs</label>
+              <div class="prefix-wrap"><span>₹</span><input id="f-emi" name="emi" type="text" inputmode="numeric" placeholder="0"></div>
+              <p class="hint">Loans, other cards, BNPL — enter 0 if none.</p>
+              <p class="err">Enter an amount (0 is fine).</p>
+            </div>
+            <div class="field" data-field="score">
+              <label for="f-score">Credit score range</label>
+              <select id="f-score" name="score">
+                <option value="">Select…</option>
+                <option>750+</option><option>700–749</option><option>650–699</option>
+                <option>Below 650</option><option>Not sure</option>
+              </select>
+              <p class="err">Please select a range.</p>
+            </div>
+          </div>
+          <div class="field" data-field="purpose">
+            <label>What will you mainly use Fiora.1 for?</label>
+            <div class="pill-group" data-pill-group="purpose">
+              <button type="button" class="pill" data-value="Everyday spending">Everyday spending</button>
+              <button type="button" class="pill" data-value="Travel">Travel</button>
+              <button type="button" class="pill" data-value="Big purchases">Big purchases</button>
+              <button type="button" class="pill" data-value="Building credit">Building credit</button>
+              <button type="button" class="pill" data-value="Emergencies">Emergencies</button>
+            </div>
+            <p class="err">Please pick a primary use.</p>
+          </div>
+          <div class="insight" style="margin-top:6px">
+            <svg><use href="#i-trend"/></svg>
+            <p id="affordNote">As a guide, keeping total EMIs under <b>40% of income</b> leaves comfortable room for repayments.</p>
+          </div>
+        </form>
+        <div class="ob-actions"><button class="btn btn-ghost" data-ob-back>Back</button><button class="btn btn-primary" data-ob-next>Review my details <svg><use href="#i-arrow"/></svg></button></div>
+      </section>
+
+      <!-- Step 4: Review -->
+      <section class="ob-panel" data-panel="4">
+        <h2>Review before we check</h2>
+        <p class="ob-lead">Make sure everything looks right. In a real product, this is where consent for a credit check would be taken.</p>
+        <div class="ob-card" id="reviewCard"></div>
+        <div class="ob-actions">
+          <button class="btn btn-ghost" data-ob-back>Back</button>
+          <button class="btn btn-primary" id="confirmBtn">Confirm &amp; check eligibility <svg><use href="#i-arrow"/></svg></button>
+        </div>
+        <p class="hero-note" style="margin-top:20px"><svg><use href="#i-shield"/></svg> Demo check only — no bureau is queried and nothing leaves this page.</p>
+      </section>
+
+      <!-- Step 5: Confirmation -->
+      <section class="ob-panel" data-panel="5">
+        <div class="confirm-badge"><svg><use href="#i-check"/></svg></div>
+        <h2 id="confirmTitle">You're approved, Aarav</h2>
+        <p class="ob-lead">Your sample eligibility check is complete. We've prepared your credit limit and a dashboard with sample activity so you can explore right away.</p>
+        <div class="welcome-art">
+          <div class="wa"><b>Approved</b><span>Sample eligibility result</span></div>
+          <div class="wa"><b class="num">₹0</b><span>Joining fee</span></div>
+          <div class="wa"><b>Instant</b><span>Virtual card ready</span></div>
+        </div>
+        <div class="ob-actions">
+          <button class="btn btn-primary" data-action="show-reveal">Reveal my credit limit <svg><use href="#i-spark"/></svg></button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================= CREDIT REVEAL -->
+<div class="view" id="view-reveal">
+  <div class="reveal">
+    <svg class="petals-bg"><use href="#petals"/></svg>
+    <div class="confetti" id="confetti"></div>
+    <div class="reveal-inner">
+      <span class="eyebrow">You're approved · ₹0 joining fee</span>
+      <h2 id="revealTitle">Congratulations, Aarav</h2>
+      <div class="reveal-amount num"><small>₹</small><span id="revealAmount">0</span></div>
+      <p class="reveal-sub">This is the maximum you could spend on your Fiora.1 card in this demo. Using under 30% of it keeps utilisation healthy — and there's no charge for not using it.</p>
+
+      <div class="reveal-card-wrap">
+        <div class="reveal-card" id="revealCard">
+          <div class="reveal-face reveal-front">
+            <div class="fiora-card">
+              <svg class="petals"><use href="#petals"/></svg>
+              <div class="fc-top"><span class="fc-brand">Fiora<span class="dot">.1</span></span>
+                <svg width="26" height="26" style="color:#8db4ff"><use href="#i-zap"/></svg></div>
+              <div class="fc-chip"></div>
+              <div class="fc-num num">5312&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;4021</div>
+              <div class="fc-bottom">
+                <div><div class="fc-label">Card holder</div><div class="fc-value" id="revealCardName">AARAV SHARMA</div></div>
+                <div><div class="fc-label">Valid thru</div><div class="fc-value num">12/29</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="reveal-face reveal-back">
+            <div class="rb-row"><span>Credit limit</span><b class="num">₹1,50,000</b></div>
+            <div class="rb-row"><span>Joining / annual fee</span><b class="num">₹0 (demo)</b></div>
+            <div class="rb-row"><span>Sample APR</span><b class="num">36% p.a. on revolving</b></div>
+            <div class="rb-row"><span>Interest-free period</span><b>Up to 45 days</b></div>
+            <div class="rb-row"><span>Billing cycle</span><b>21st – 20th</b></div>
+            <div class="rb-row"><span>Bill due date</span><b>5th of next month</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal-actions">
+        <button class="btn btn-outline-light" id="flipBtn">Flip card to view terms</button>
+        <button class="btn btn-white" data-action="open-dashboard">Continue to dashboard <svg><use href="#i-arrow"/></svg></button>
+      </div>
+      <p style="margin-top:26px;color:#7d97c4;font-size:13px;font-weight:600">Sample terms for design purposes. A real offer would include a Key Facts Statement from the lending partner.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================= APP / DASHBOARD -->
+<div class="view" id="view-app">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="logo" href="#" data-nav="landing"><span class="logo-mark"><svg><use href="#logo-petals"/></svg></span><span>Fiora<span class="dot">.1</span></span></a>
+      <nav class="side-nav" aria-label="Dashboard">
+        <button class="side-link active" data-tab="overview"><svg><use href="#i-home"/></svg>Overview</button>
+        <button class="side-link" data-tab="analytics"><svg><use href="#i-pie"/></svg>Analytics</button>
+        <button class="side-link" data-tab="transactions"><svg><use href="#i-list"/></svg>Transactions</button>
+        <button class="side-link" data-tab="card"><svg><use href="#i-card"/></svg>My card</button>
+      </nav>
+      <div class="side-user">
+        <span class="avatar" id="sideAvatar">AS</span>
+        <div><b id="sideName">Aarav Sharma</b><span>Sample account</span></div>
+      </div>
+      <button class="side-link" data-action="reset-demo" style="margin-top:14px"><svg><use href="#i-refresh"/></svg>Reset demo</button>
+      <button class="side-link" data-nav="landing"><svg><use href="#i-exit"/></svg>Back to site</button>
+    </aside>
+
+    <main class="app-main">
+      <!-- Loading skeleton -->
+      <div id="dashLoading">
+        <div class="skeleton" style="height:44px;width:46%;margin-bottom:16px"></div>
+        <div class="skeleton" style="height:20px;width:34%;margin-bottom:34px"></div>
+        <div class="dash-grid">
+          <div class="skeleton span-7" style="height:250px"></div>
+          <div class="skeleton span-5" style="height:250px"></div>
+          <div class="skeleton span-12" style="height:190px"></div>
+        </div>
+      </div>
+
+      <div id="dashContent" style="display:none">
+        <div class="app-head">
+          <div>
+            <h2 id="dashGreeting">Good evening, Aarav</h2>
+            <p>Tuesday, 22 December 2026 · Here's your money at a glance.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-ghost" style="padding:12px 18px;font-size:14px" data-action="reset-demo"><svg width="16" height="16"><use href="#i-refresh"/></svg> Reset demo</button>
+            <button class="icon-btn" id="bellBtn" aria-label="Notifications"><svg><use href="#i-bell"/></svg><span class="dot-badge"></span></button>
+            <button class="btn btn-primary" style="padding:13px 24px" data-action="pay-bill">Pay bill</button>
+          </div>
+        </div>
+
+        <!-- ===== Overview tab ===== -->
+        <div class="tab-panel active" id="tab-overview">
+          <div class="dash-grid">
+            <article class="panel credit-panel span-7">
+              <svg class="petals-bg"><use href="#petals"/></svg>
+              <div class="cp-label">Available credit</div>
+              <div class="cp-amount num" id="availCredit">₹1,07,620</div>
+              <div class="cp-row">
+                <div><span>Total limit</span><b class="num">₹1,50,000</b></div>
+                <div><span>Outstanding</span><b class="num" id="outstandingAmt">₹42,380</b></div>
+                <div><span>Bill due</span><b>5 Jan 2027</b></div>
+              </div>
+              <div class="meter"><i id="utilMeter" style="width:28%"></i></div>
+              <p class="cp-note" id="utilNote">You've used 28% of your limit — inside the healthy under-30% zone.</p>
+            </article>
+
+            <article class="panel stat-panel span-5">
+              <div class="sp-label">December spending <span class="chip chip-amber">+4.2% vs Nov</span></div>
+              <div class="sp-amount num">₹38,450</div>
+              <p class="sp-note">Across 46 transactions. Shopping is your top category this month at ₹11,860.</p>
+              <div class="chart-box" id="overviewMiniChart" style="margin-top:18px"></div>
+            </article>
+
+            <article class="panel span-12">
+              <div class="panel-head">
+                <div><h3>Quick actions</h3><p class="panel-sub">The things you do most, one tap away</p></div>
+              </div>
+              <div class="quick-grid">
+                <button class="quick-action" data-action="pay-bill">
+                  <span class="qa-ic" style="background:var(--sky);color:var(--blue)"><svg><use href="#i-wallet"/></svg></span>
+                  <b>Pay bill</b><span id="payBillSub">₹42,380 due 5 Jan</span>
+                </button>
+                <button class="quick-action" data-action="split-bill">
+                  <span class="qa-ic" style="background:var(--violet-bg);color:var(--violet)"><svg><use href="#i-users"/></svg></span>
+                  <b>Split a purchase</b><span>Into monthly parts</span>
+                </button>
+                <button class="quick-action" data-action="statement">
+                  <span class="qa-ic" style="background:var(--mint-bg);color:#0a7a56"><svg><use href="#i-receipt"/></svg></span>
+                  <b>Statements</b><span>Download statement</span>
+                </button>
+                <button class="quick-action" data-tab-jump="card">
+                  <span class="qa-ic" style="background:var(--amber-bg);color:var(--amber)"><svg><use href="#i-sliders"/></svg></span>
+                  <b>Card controls</b><span>Freeze, limits &amp; alerts</span>
+                </button>
+              </div>
+            </article>
+
+            <article class="panel span-7">
+              <div class="panel-head">
+                <div><h3>Monthly overview</h3><p class="panel-sub">Spending, July – December 2026</p></div>
+                <span class="chip chip-blue">Avg ₹33,867/mo</span>
+              </div>
+              <div class="chart-box" id="monthlyChart"></div>
+            </article>
+
+            <article class="panel span-5">
+              <div class="panel-head">
+                <div><h3>Credit utilisation</h3><p class="panel-sub">Share of limit in use</p></div>
+              </div>
+              <div class="donut-wrap" style="flex-direction:column;gap:18px">
+                <div class="donut-box" style="width:178px;height:178px">
+                  <svg viewBox="0 0 120 120" id="utilDonut"></svg>
+                  <div class="donut-center"><b class="num" id="utilPct">28%</b><span>of limit used</span></div>
+                </div>
+                <p id="utilAdvice" style="text-align:center;color:var(--muted);font-size:14px;font-weight:600;line-height:1.6;max-width:300px">
+                  Staying under 30% is generally good for your credit score. You're right at the edge — a part-payment would help.</p>
+              </div>
+            </article>
+
+            <article class="panel span-12">
+              <div class="panel-head">
+                <div><h3>Recent transactions</h3><p class="panel-sub">Latest activity on card •••• 4021</p></div>
+                <button class="btn btn-ghost" style="padding:10px 20px;font-size:14px" data-tab-jump="transactions">View all</button>
+              </div>
+              <div class="tx-list" id="recentTx"></div>
+            </article>
+          </div>
+        </div>
+
+        <!-- ===== Analytics tab ===== -->
+        <div class="tab-panel" id="tab-analytics">
+          <div class="dash-grid">
+            <article class="panel span-8">
+              <div class="panel-head">
+                <div><h3 id="spendChartTitle">Weekly spending</h3><p class="panel-sub" id="spendChartSub">This week · ₹11,240 total</p></div>
+                <div class="seg" role="tablist" aria-label="Spending period">
+                  <button class="active" data-period="week">Week</button>
+                  <button data-period="month">6 months</button>
+                </div>
+              </div>
+              <div class="chart-box" id="spendChart"></div>
+              <div class="insight">
+                <svg><use href="#i-trend"/></svg>
+                <p id="spendInsight">Saturday is your biggest spend day at <b>₹2,640</b> — mostly dining and shopping. Weekday spending averages a calmer ₹1,378.</p>
+              </div>
+            </article>
+
+            <article class="panel stat-panel span-4">
+              <div class="sp-label">Income vs expenses</div>
+              <div class="sp-amount num" style="color:var(--mint)">₹46,550</div>
+              <p class="sp-note">Left over in December after ₹38,450 of expenses from ₹85,000 income — a 55% savings rate.</p>
+              <div style="margin-top:22px;display:flex;flex-direction:column;gap:16px">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;color:var(--muted)"><span>Income</span><span class="num" style="color:var(--navy)">₹85,000</span></div>
+                  <div class="meter" style="background:var(--sky);margin-top:8px"><i style="width:100%;background:var(--mint)"></i></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;color:var(--muted)"><span>Expenses</span><span class="num" style="color:var(--navy)">₹38,450</span></div>
+                  <div class="meter" style="background:var(--sky);margin-top:8px"><i style="width:45%;background:var(--blue)"></i></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel span-7">
+              <div class="panel-head">
+                <div><h3>Where December went</h3><p class="panel-sub">Category breakdown · tap a row for detail</p></div>
+              </div>
+              <div class="donut-wrap">
+                <div class="donut-box">
+                  <svg viewBox="0 0 120 120" id="catDonut"></svg>
+                  <div class="donut-center"><b class="num">₹38,450</b><span>December</span></div>
+                </div>
+                <div class="cat-list" id="catList"></div>
+              </div>
+            </article>
+
+            <article class="panel span-5">
+              <div class="panel-head">
+                <div><h3>Income vs expenses</h3><p class="panel-sub">Last 6 months</p></div>
+                <div class="legend"><span><i style="background:var(--mint)"></i>Income</span><span><i style="background:var(--blue)"></i>Expenses</span></div>
+              </div>
+              <div class="chart-box" id="incomeChart"></div>
+              <div class="insight">
+                <svg><use href="#i-spark"/></svg>
+                <p>You've spent less than you earned <b>every month</b> since July. December's gap is the widest yet.</p>
+              </div>
+            </article>
+            <article class="panel span-12">
+              <div class="panel-head">
+                <div><h3>Credit utilisation</h3><p class="panel-sub">Outstanding against your ₹1,50,000 limit</p></div>
+                <div class="legend"><span><i style="background:var(--blue)"></i>Used <span class="util-pct-text num">28%</span></span><span><i style="background:var(--sky-2)"></i>Available</span></div>
+              </div>
+              <div class="meter" style="background:var(--sky);height:16px"><i class="util-meter-fill" style="width:28%"></i></div>
+              <p class="panel-sub util-note-text" style="margin-top:14px">You've used 28% of your limit — inside the healthy under-30% zone.</p>
+              <p class="panel-sub" id="paymentConsistencyNote" style="margin-top:8px">Bill payments reduce your outstanding balance and utilisation. They do not change December spending (₹38,450), which tracks purchases, not repayments.</p>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- ===== Transactions tab ===== -->
+        <div class="tab-panel" id="tab-transactions">
+          <article class="panel">
+            <div class="panel-head">
+              <div><h3>All transactions</h3><p class="panel-sub" id="txCountSub">December 2026 · sample activity</p></div>
+              <div class="search-wrap">
+                <svg><use href="#i-search"/></svg>
+                <input id="txSearch" type="search" placeholder="Search merchant or category" aria-label="Search transactions">
+              </div>
+            </div>
+            <div class="filter-row" id="txFilters">
+              <button class="filter-chip active" data-filter="All">All</button>
+              <button class="filter-chip" data-filter="Food">Food</button>
+              <button class="filter-chip" data-filter="Shopping">Shopping</button>
+              <button class="filter-chip" data-filter="Travel">Travel</button>
+              <button class="filter-chip" data-filter="Bills">Bills</button>
+              <button class="filter-chip" data-filter="Entertainment">Entertainment</button>
+              <button class="filter-chip" data-filter="Payments">Payments</button>
+              <button class="filter-chip" id="txClear" style="margin-left:auto;color:var(--blue);border-color:var(--sky-2)">Clear filters</button>
+            </div>
+            <div class="tx-list" id="allTx"></div>
+            <div class="empty-state" id="txEmpty" style="display:none">
+              <div class="es-ic"><svg><use href="#i-search"/></svg></div>
+              <b>No transactions found</b>
+              <p>Nothing matches that search in December. Try a different merchant name or clear the filter.</p>
+              <button class="btn btn-ghost" id="txReset" style="margin-top:20px">Clear search &amp; filters</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- ===== Card tab ===== -->
+        <div class="tab-panel" id="tab-card">
+          <div class="dash-grid">
+            <article class="panel span-7" style="background:transparent;border:0;box-shadow:none;padding:0">
+              <div class="fiora-card" id="myCardVisual" style="position:relative;left:auto;top:auto;width:100%;max-width:480px;transform:none">
+                <div class="frozen-badge">Card frozen</div>
+                <svg class="petals"><use href="#petals"/></svg>
+                <div class="fc-top"><span class="fc-brand">Fiora<span class="dot">.1</span></span>
+                  <svg width="26" height="26" style="color:#8db4ff"><use href="#i-zap"/></svg></div>
+                <div class="fc-chip"></div>
+                <div class="fc-num num" id="cardNumber">5312&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;4021</div>
+                <div class="fc-bottom">
+                  <div><div class="fc-label">Card holder</div><div class="fc-value" id="cardName">AARAV SHARMA</div></div>
+                  <div><div class="fc-label">Valid thru</div><div class="fc-value num">12/29</div></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap">
+                <button class="btn btn-ghost" id="toggleNumber"><svg><use href="#i-eye"/></svg> Show number</button>
+                <button class="btn btn-ghost" data-action="statement"><svg><use href="#i-download"/></svg> Statement</button>
+              </div>
+            </article>
+            <article class="panel span-5">
+              <h3>Card controls</h3>
+              <p class="panel-sub" style="margin-bottom:8px">Changes apply instantly in this demo</p>
+              <div class="cc-row">
+                <span class="cc-ic" style="background:var(--sky);color:var(--blue)"><svg><use href="#i-snow"/></svg></span>
+                <div><b>Freeze card</b><span>Blocks all new transactions</span></div>
+                <button class="switch" data-control="Freeze card" aria-label="Toggle freeze card" aria-pressed="false"></button>
+              </div>
+              <div class="cc-row">
+                <span class="cc-ic" style="background:var(--mint-bg);color:#0a7a56"><svg><use href="#i-globe"/></svg></span>
+                <div><b>International use</b><span>Online &amp; in-store, abroad</span></div>
+                <button class="switch on" data-control="International use" aria-label="Toggle international use" aria-pressed="true"></button>
+              </div>
+              <div class="cc-row">
+                <span class="cc-ic" style="background:var(--violet-bg);color:var(--violet)"><svg><use href="#i-card"/></svg></span>
+                <div><b>Online payments</b><span>E-commerce and subscriptions</span></div>
+                <button class="switch on" data-control="Online payments" aria-label="Toggle online payments" aria-pressed="true"></button>
+              </div>
+              <div class="cc-row">
+                <span class="cc-ic" style="background:var(--amber-bg);color:var(--amber)"><svg><use href="#i-bell"/></svg></span>
+                <div><b>Transaction alerts</b><span>Instant notification, every spend</span></div>
+                <button class="switch on" data-control="Transaction alerts" aria-label="Toggle transaction alerts" aria-pressed="true"></button>
+              </div>
+            </article>
+            <article class="panel span-12">
+              <div class="panel-head">
+                <div><h3>Spending limits</h3><p class="panel-sub">Daily caps you set yourself — drag to adjust, changes apply instantly in this demo</p></div>
+              </div>
+              <div class="limit-controls">
+                <div class="limit-ctl">
+                  <label for="limitOnline">Online payments <output id="limitOnlineOut" class="num">₹50,000</output></label>
+                  <input type="range" id="limitOnline" aria-label="Online payments daily limit" min="0" max="150000" step="5000" value="50000" data-limit-name="Online payment limit">
+                  <p>Per day across e-commerce and subscriptions.</p>
+                </div>
+                <div class="limit-ctl">
+                  <label for="limitAtm">ATM withdrawals <output id="limitAtmOut" class="num">₹25,000</output></label>
+                  <input type="range" id="limitAtm" aria-label="ATM withdrawals daily limit" min="0" max="150000" step="5000" value="25000" data-limit-name="ATM withdrawal limit">
+                  <p>Per day cash withdrawal cap.</p>
+                </div>
+                <div class="limit-ctl">
+                  <label for="limitIntl">International use <output id="limitIntlOut" class="num">₹75,000</output></label>
+                  <input type="range" id="limitIntl" aria-label="International use daily limit" min="0" max="150000" step="5000" value="75000" data-limit-name="International limit">
+                  <p>Per day for overseas online and in-store spends.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Dashboard">
+    <button class="active" data-tab="overview"><svg><use href="#i-home"/></svg>Home</button>
+    <button data-tab="analytics"><svg><use href="#i-pie"/></svg>Analytics</button>
+    <button data-tab="transactions"><svg><use href="#i-list"/></svg>Activity</button>
+    <button data-tab="card"><svg><use href="#i-card"/></svg>Card</button>
+    <button data-nav="landing"><svg><use href="#i-exit"/></svg>Site</button>
+  </nav>
+</div>
+
+<!-- Modal + toast + chart tooltip -->
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast" role="status"><svg><use href="#i-check"/></svg><span id="toastText"></span></div>
+<div class="chart-tip" id="chartTip"></div>
+
+<style>
+  @keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .bar-rect{transform-box:fill-box;transform-origin:bottom;animation:barGrow .65s cubic-bezier(.22,.8,.3,1) both}
+</style>
+<script>
+"use strict";
+/* =====================================================================
+   Fiora.1 prototype — organised in modules:
+   Data · Utils · Router · Toast/Modal · Charts · Landing ·
+   Onboarding · Reveal · Dashboard
+   All data is local sample data. Demo state persists only in this
+   browser via localStorage; nothing is sent to a server.
+   ===================================================================== */
+
+/* ---------- Data ---------- */
+var DATA = {
+  limit: 150000,
+  outstanding: 42380,
+  weekly: [
+    {label:"Mon", value:1240},{label:"Tue", value:980},{label:"Wed", value:1460},
+    {label:"Thu", value:1320},{label:"Fri", value:1890},{label:"Sat", value:2640},{label:"Sun", value:1710}
+  ],
+  monthly: [
+    {label:"Jul", value:29800},{label:"Aug", value:31240},{label:"Sep", value:34120},
+    {label:"Oct", value:32680},{label:"Nov", value:36910},{label:"Dec", value:38450}
+  ],
+  incomeVs: [
+    {label:"Jul", income:82000, expenses:29800},{label:"Aug", income:82000, expenses:31240},
+    {label:"Sep", income:85000, expenses:34120},{label:"Oct", income:85000, expenses:32680},
+    {label:"Nov", income:85000, expenses:36910},{label:"Dec", income:85000, expenses:38450}
+  ],
+  categories: [
+    {name:"Shopping", value:11860, color:"#0057ff", note:"14 orders"},
+    {name:"Food & dining", value:9240, color:"#e8930c", note:"18 orders"},
+    {name:"Travel", value:7430, color:"#6d5cff", note:"6 trips"},
+    {name:"Bills & utilities", value:5920, color:"#12b981", note:"5 bills"},
+    {name:"Entertainment", value:4000, color:"#e5484d", note:"7 subscriptions"}
+  ],
+  transactions: [
+    {merchant:"Amazon India", category:"Shopping", date:"21 Dec, 8:42 pm", amount:-2849, status:"Completed"},
+    {merchant:"Swiggy", category:"Food", date:"21 Dec, 1:15 pm", amount:-642, status:"Completed"},
+    {merchant:"Uber India", category:"Travel", date:"20 Dec, 9:03 pm", amount:-386, status:"Completed"},
+    {merchant:"Bill payment received", category:"Payments", date:"20 Dec, 10:00 am", amount:15000, status:"Credited"},
+    {merchant:"Myntra", category:"Shopping", date:"19 Dec, 6:27 pm", amount:-4199, status:"Completed"},
+    {merchant:"BESCOM Electricity", category:"Bills", date:"18 Dec, 11:20 am", amount:-1874, status:"Completed"},
+    {merchant:"IndiGo Airlines", category:"Travel", date:"17 Dec, 4:51 pm", amount:-6850, status:"Completed"},
+    {merchant:"Netflix", category:"Entertainment", date:"16 Dec, 12:00 am", amount:-649, status:"Completed"},
+    {merchant:"BigBasket", category:"Food", date:"15 Dec, 7:34 pm", amount:-2318, status:"Completed"},
+    {merchant:"Airtel Broadband", category:"Bills", date:"14 Dec, 9:12 am", amount:-1179, status:"Completed"},
+    {merchant:"Zomato", category:"Food", date:"13 Dec, 8:58 pm", amount:-918, status:"Completed"},
+    {merchant:"Croma", category:"Shopping", date:"12 Dec, 3:40 pm", amount:-11900, status:"Completed"}
+  ]
+};
+var CAT_STYLE = {
+  "Shopping":{bg:"#eef3ff", fg:"#0057ff"}, "Food":{bg:"#fdf2df", fg:"#9a6206"},
+  "Travel":{bg:"#efedff", fg:"#6d5cff"}, "Bills":{bg:"#e6f7f0", fg:"#0a7a56"},
+  "Entertainment":{bg:"#fdecec", fg:"#e5484d"}, "Payments":{bg:"#e6f7f0", fg:"#0a7a56"}
+};
+var state = {
+  user: { fullName:"Aarav Sharma" },
+  form: {},
+  dashLoaded: false,
+  txFilter: "All",
+  txQuery: "",
+  cardControls: { "Freeze card":false, "International use":true, "Online payments":true, "Transaction alerts":true },
+  limits: { limitOnline:50000, limitAtm:25000, limitIntl:75000 },
+  demoPayments: 0,
+  onboarded: false
+};
+
+/* ---------- Local persistence (demo only, this browser only) ----------
+   Stores onboarding sample details, card settings, spending limits,
+   outstanding balance and transaction history so a refresh keeps them.
+   Never stores PAN, Aadhaar, bank credentials or card numbers, and
+   nothing is ever sent to a server. */
+var DEMO_KEY = "fiora1-demo-v1";
+var DEFAULT_DEMO = JSON.parse(JSON.stringify({
+  outstanding: DATA.outstanding, transactions: DATA.transactions,
+  cardControls: state.cardControls, limits: state.limits
+}));
+var FORM_KEYS = ["fullName","email","phone","city","dob","employment","employer","income","experience","emi","score","purpose"];
+function collectForm(){
+  var f = {};
+  FORM_KEYS.forEach(function(k){ if (state.form[k] !== undefined && state.form[k] !== null && state.form[k] !== "") f[k] = state.form[k]; });
+  var map = { fullName:"f-name", email:"f-email", phone:"f-phone", city:"f-city", dob:"f-dob",
+              employer:"f-employer", experience:"f-exp", score:"f-score" };
+  Object.keys(map).forEach(function(k){
+    var el = document.getElementById(map[k]);
+    if (el && el.value.trim()) f[k] = k === "phone" ? el.value.replace(/[^\d]/g, "") : el.value.trim();
+    else if (el && !el.value.trim()) delete f[k];
+  });
+  [["income","f-income"],["emi","f-emi"]].forEach(function(pair){
+    var el = document.getElementById(pair[1]);
+    if (el && el.value.trim() !== "") f[pair[0]] = +el.value.replace(/[^\d]/g, "") || 0;
+    else if (el) delete f[pair[0]];
+  });
+  return f;
+}
+function saveDemo(){
+  try {
+    var payload = {
+      v: 1,
+      user: { fullName: state.user.fullName || "Aarav Sharma" },
+      form: collectForm(),
+      outstanding: DATA.outstanding,
+      transactions: DATA.transactions,
+      cardControls: state.cardControls,
+      limits: state.limits,
+      demoPayments: state.demoPayments,
+      onboarded: state.onboarded
+    };
+    localStorage.setItem(DEMO_KEY, JSON.stringify(payload));
+  } catch (e) { /* storage unavailable (private mode): demo still works in-memory */ }
+}
+function loadDemo(){
+  var raw = null;
+  try { raw = localStorage.getItem(DEMO_KEY); } catch (e) { return; }
+  if (!raw) return;
+  var d;
+  try { d = JSON.parse(raw); } catch (e) { return; }
+  if (!d || d.v !== 1) return;
+  if (d.user && typeof d.user.fullName === "string" && d.user.fullName.trim()) state.user.fullName = d.user.fullName.slice(0, 60);
+  if (d.form && typeof d.form === "object"){
+    FORM_KEYS.forEach(function(k){
+      var v = d.form[k];
+      if (typeof v === "string" && v) state.form[k] = v.slice(0, 120);
+      if (typeof v === "number" && isFinite(v) && v >= 0) state.form[k] = v;
+    });
+  }
+  if (typeof d.outstanding === "number" && isFinite(d.outstanding))
+    DATA.outstanding = Math.min(DATA.limit, Math.max(0, Math.round(d.outstanding)));
+  if (Array.isArray(d.transactions) && d.transactions.length){
+    var clean = d.transactions.filter(function(t){
+      return t && typeof t.merchant === "string" && typeof t.category === "string" &&
+        typeof t.date === "string" && typeof t.amount === "number" && isFinite(t.amount);
+    }).slice(0, 100).map(function(t){
+      return { merchant:t.merchant.slice(0,60), category:t.category.slice(0,30),
+               date:t.date.slice(0,40), amount:Math.round(t.amount),
+               status:(typeof t.status === "string" ? t.status.slice(0,20) : "Completed") };
+    });
+    if (clean.length) DATA.transactions = clean;
+  }
+  if (d.cardControls) Object.keys(state.cardControls).forEach(function(k){
+    if (typeof d.cardControls[k] === "boolean") state.cardControls[k] = d.cardControls[k];
+  });
+  if (d.limits) Object.keys(state.limits).forEach(function(k){
+    var v = d.limits[k];
+    if (typeof v === "number" && isFinite(v)) state.limits[k] = Math.min(150000, Math.max(0, Math.round(v / 5000) * 5000));
+  });
+  if (typeof d.demoPayments === "number" && isFinite(d.demoPayments) && d.demoPayments >= 0)
+    state.demoPayments = Math.round(d.demoPayments);
+  state.onboarded = d.onboarded === true;
+}
+function applyDemoToUI(){
+  var f = state.form;
+  var setVal = function(id, v){ var el = document.getElementById(id); if (el) el.value = (v === undefined || v === null) ? "" : v; };
+  setVal("f-name", f.fullName); setVal("f-email", f.email);
+  setVal("f-phone", f.phone); setVal("f-city", f.city); setVal("f-dob", f.dob);
+  setVal("f-employer", f.employer); setVal("f-exp", f.experience); setVal("f-score", f.score);
+  setVal("f-income", (f.income || f.income === 0) ? Number(f.income).toLocaleString("en-IN") : "");
+  setVal("f-emi", (f.emi || f.emi === 0) ? Number(f.emi).toLocaleString("en-IN") : "");
+  if (typeof setPill === "function"){
+    if (f.employment) setPill("employment", f.employment);
+    if (f.purpose) setPill("purpose", f.purpose);
+  }
+  $$(".switch[data-control]").forEach(function(sw){
+    var on = !!state.cardControls[sw.getAttribute("data-control")];
+    sw.classList.toggle("on", on);
+    sw.setAttribute("aria-pressed", on);
+  });
+  var card = $("#myCardVisual");
+  if (card) card.classList.toggle("frozen", !!state.cardControls["Freeze card"]);
+  Object.keys(state.limits).forEach(function(id){
+    var slider = document.getElementById(id), out = document.getElementById(id + "Out");
+    if (slider) slider.value = state.limits[id];
+    if (out) out.textContent = inr(state.limits[id]);
+  });
+  if (typeof syncUserUI === "function") syncUserUI();
+  if (typeof updateCreditUI === "function") updateCreditUI();
+  if (typeof renderTransactions === "function") renderTransactions();
+  if (typeof updateAffordNote === "function") updateAffordNote();
+}
+
+/* ---------- Utils ---------- */
+function $(s, r){ return (r||document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function inr(n){ return "₹" + Math.round(Math.abs(n)).toLocaleString("en-IN"); }
+function esc(t){ return String(t == null ? "" : t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function firstName(){ return (state.user.fullName || "there").trim().split(/\s+/)[0]; }
+function reducedMotion(){ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+
+/* ---------- Router ---------- */
+function showView(name){
+  $$(".view").forEach(function(v){ v.classList.toggle("active", v.id === "view-" + name); });
+  window.scrollTo(0, 0);
+  if (name === "app") enterDashboard();
+  if (name === "reveal") playReveal();
+}
+
+/* ---------- Toast & modal ---------- */
+var toastTimer = null;
+function toast(msg){
+  var t = $("#toast");
+  $("#toastText").textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3400);
+}
+function openModal(html){
+  $("#modalBox").innerHTML = html;
+  $("#modalBack").classList.add("open");
+  var first = $("#modalBox button, #modalBox select, #modalBox input");
+  if (first) first.focus();
+}
+function closeModal(){ $("#modalBack").classList.remove("open"); }
+$("#modalBack").addEventListener("click", function(e){ if (e.target === this) closeModal(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeModal(); });
+
+/* ---------- Charts (hand-built SVG, sample data) ---------- */
+var tip = $("#chartTip");
+function bindTips(root){
+  $$("[data-tip]", root).forEach(function(el){
+    function show(x, y){
+      tip.innerHTML = "<b>" + el.getAttribute("data-tip") + "</b><span>" + el.getAttribute("data-tip-sub") + "</span>";
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+      tip.classList.add("show");
+    }
+    el.addEventListener("mousemove", function(e){ show(e.clientX, e.clientY); });
+    el.addEventListener("mouseleave", function(){ tip.classList.remove("show"); });
+    el.addEventListener("click", function(e){ show(e.clientX, e.clientY); });
+  });
+}
+function barChart(el, data, opts){
+  opts = opts || {};
+  var W = 640, H = opts.height || 240, padB = 34, padT = 26;
+  var max = Math.max.apply(null, data.map(function(d){ return d.value; })) * 1.15;
+  var slot = W / data.length, bw = Math.min(52, slot * 0.52);
+  var maxVal = Math.max.apply(null, data.map(function(d){ return d.value; }));
+  var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + (opts.label || "Bar chart") + '">';
+  [0.25, 0.5, 0.75, 1].forEach(function(f){
+    var y = padT + (H - padB - padT) * (1 - f);
+    svg += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#e3eaf6" stroke-width="1"/>';
+  });
+  data.forEach(function(d, i){
+    var h = (H - padB - padT) * (d.value / max);
+    var x = slot * i + (slot - bw) / 2, y = H - padB - h;
+    var hot = d.value === maxVal;
+    svg += '<rect class="bar-rect" x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="9" fill="' +
+      (hot ? "#0057ff" : (opts.color || "#bcd2ff")) + '" style="animation-delay:' + (i * 60) + 'ms" data-tip="' +
+      inr(d.value) + '" data-tip-sub="' + (opts.tipPrefix || "") + d.label + '"></rect>';
+    if (opts.values) svg += '<text x="' + (x + bw / 2) + '" y="' + (y - 9) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0b1b33" font-family="Manrope">' +
+      (d.value >= 1000 ? "₹" + (d.value / 1000).toFixed(d.value % 1000 === 0 ? 0 : 1) + "k" : inr(d.value)) + "</text>";
+    svg += '<text x="' + (slot * i + slot / 2) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#8a99b2" font-family="Manrope">' + d.label + "</text>";
+  });
+  svg += "</svg>";
+  el.innerHTML = svg;
+  bindTips(el);
+}
+function groupedChart(el, data){
+  var W = 560, H = 250, padB = 34, padT = 20;
+  var max = 85000 * 1.12, slot = W / data.length, bw = 22;
+  var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Income versus expenses by month">';
+  [0.33, 0.66, 1].forEach(function(f){
+    var y = padT + (H - padB - padT) * (1 - f);
+    svg += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#e3eaf6"/>';
+  });
+  data.forEach(function(d, i){
+    var cx = slot * i + slot / 2;
+    [["income", "#12b981", -bw - 3], ["expenses", "#0057ff", 3]].forEach(function(pair, j){
+      var v = d[pair[0]], h = (H - padB - padT) * (v / max), y = H - padB - h;
+      svg += '<rect class="bar-rect" x="' + (cx + pair[2]) + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="7" fill="' + pair[1] +
+        '" style="animation-delay:' + (i * 60 + j * 40) + 'ms" data-tip="' + inr(v) + '" data-tip-sub="' +
+        (pair[0] === "income" ? "Income" : "Expenses") + " · " + d.label + '"></rect>';
+    });
+    svg += '<text x="' + cx + '" y="' + (H - 10) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#8a99b2" font-family="Manrope">' + d.label + "</text>";
+  });
+  svg += "</svg>";
+  el.innerHTML = svg;
+  bindTips(el);
+}
+function donut(el, segments, total){
+  var r = 48, c = 2 * Math.PI * r, offset = 0, svg = "";
+  svg += '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="#eef3ff" stroke-width="15"/>';
+  segments.forEach(function(s){
+    var frac = s.value / total, len = Math.max(0, frac * c - 2.5);
+    svg += '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + s.color + '" stroke-width="15" stroke-linecap="round" ' +
+      'stroke-dasharray="' + len + " " + (c - len) + '" stroke-dashoffset="' + (-offset) + '" style="cursor:pointer" ' +
+      'data-tip="' + inr(s.value) + '" data-tip-sub="' + s.name + " · " + Math.round(frac * 100) + '%"></circle>';
+    offset += frac * c;
+  });
+  el.innerHTML = svg;
+  bindTips(el.parentNode);
+}
+
+/* ---------- Landing interactions ---------- */
+(function landing(){
+  var track = $("#tickerTrack");
+  track.innerHTML += track.innerHTML; /* seamless loop */
+
+  var burger = $("#burger"), menu = $("#mobileMenu");
+  burger.addEventListener("click", function(){
+    var open = menu.classList.toggle("open");
+    burger.setAttribute("aria-expanded", open);
+  });
+  $$("#mobileMenu a").forEach(function(a){ a.addEventListener("click", function(){ menu.classList.remove("open"); }); });
+
+  $$(".faq-item").forEach(function(item){
+    var q = $(".faq-q", item), a = $(".faq-a", item);
+    q.addEventListener("click", function(){
+      var isOpen = item.classList.contains("open");
+      $$(".faq-item.open").forEach(function(o){ o.classList.remove("open"); $(".faq-a", o).style.maxHeight = "0"; $(".faq-q", o).setAttribute("aria-expanded", "false"); });
+      if (!isOpen){
+        item.classList.add("open");
+        a.style.maxHeight = a.scrollHeight + "px";
+        q.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+
+  barChart($("#bentoChart"), DATA.weekly, { height: 170, values: false, label: "Weekly spending preview", tipPrefix: "Spent on " });
+})();
+
+/* Card-control switches (landing + card tab stay in sync) */
+document.addEventListener("click", function(e){
+  var sw = e.target.closest ? e.target.closest(".switch") : null;
+  if (!sw) return;
+  var on = !sw.classList.contains("on"), name = sw.getAttribute("data-control");
+  $$('.switch[data-control="' + name + '"]').forEach(function(s){
+    s.classList.toggle("on", on);
+    s.setAttribute("aria-pressed", on);
+  });
+  state.cardControls[name] = on;
+  saveDemo();
+  if (name === "Freeze card"){ var card = $("#myCardVisual"); if (card) card.classList.toggle("frozen", on); }
+  toast(name === "Freeze card" ? (on ? "Card frozen — all new transactions blocked" : "Card unfrozen — ready to use") : name + (on ? " turned on" : " turned off"));
+});
+
+/* Global navigation actions */
+document.addEventListener("click", function(e){
+  var nav = e.target.closest ? e.target.closest("[data-nav]") : null;
+  if (nav){ e.preventDefault(); showView(nav.getAttribute("data-nav")); return; }
+  var act = e.target.closest ? e.target.closest("[data-action]") : null;
+  if (!act) return;
+  var a = act.getAttribute("data-action");
+  if (a === "start-onboarding"){ showView("onboarding"); setStep(0); }
+  if (a === "open-dashboard"){ showView("app"); }
+  if (a === "show-reveal"){ showView("reveal"); }
+  if (a === "pay-bill"){ payBillModal(); }
+  if (a === "split-bill"){ splitModal(); }
+  if (a === "statement"){ downloadStatement(); }
+  if (a === "reset-demo"){ resetDemoModal(); }
+});
+</script>
+
+<script>
+"use strict";
+/* ---------- Onboarding ---------- */
+var obStep = 0, OB_TOTAL = 5; /* steps 0-4, plus confirmation panel 5 */
+function setStep(n){
+  obStep = n;
+  $$(".ob-panel").forEach(function(p){ p.classList.toggle("active", +p.getAttribute("data-panel") === n); });
+  $$("#obSteps .ob-step").forEach(function(s){
+    var i = +s.getAttribute("data-step-dot");
+    s.classList.toggle("current", i === Math.min(n, 4));
+    s.classList.toggle("done", i < n);
+  });
+  var pct = Math.round((Math.min(n, 4) / 4) * 100);
+  $("#obProgressBar").style.width = (n === 5 ? 100 : pct) + "%";
+  $("#obProgressWrap").setAttribute("aria-valuenow", n === 5 ? 100 : pct);
+  $("#obCount").textContent = n === 5 ? "Complete" : "Step " + (n + 1) + " of " + OB_TOTAL;
+  $("#obBack").style.visibility = n === 0 ? "hidden" : "visible";
+  window.scrollTo(0, 0);
+  if (n === 4) renderReview();
+}
+$$("[data-ob-back]").forEach(function(b){ b.addEventListener("click", function(){ setStep(Math.max(0, obStep - 1)); }); });
+$("#obBack").addEventListener("click", function(){
+  if (obStep === 5){ showView("landing"); return; }
+  setStep(Math.max(0, obStep - 1));
+});
+
+/* Pill groups */
+$$("[data-pill-group]").forEach(function(group){
+  var key = group.getAttribute("data-pill-group");
+  $$(".pill", group).forEach(function(pill){
+    pill.addEventListener("click", function(){
+      $$(".pill", group).forEach(function(p){ p.classList.remove("selected"); });
+      pill.classList.add("selected");
+      state.form[key] = pill.getAttribute("data-value");
+      clearError(key);
+      saveDemo();
+    });
+  });
+});
+function setPill(key, value){
+  state.form[key] = value;
+  $$('[data-pill-group="' + key + '"] .pill').forEach(function(p){
+    p.classList.toggle("selected", p.getAttribute("data-value") === value);
+  });
+}
+
+/* Validation */
+function fieldEl(name){ return $('.field[data-field="' + name + '"]'); }
+function setError(name, bad){ var f = fieldEl(name); if (f) f.classList.toggle("error", !!bad); return !bad; }
+function clearError(name){ setError(name, false); }
+function val(id){ return $("#" + id).value.trim(); }
+function digits(s){ return s.replace(/[^\d]/g, ""); }
+
+function validateStep(n){
+  var ok = true, f = state.form;
+  if (n === 1){
+    f.fullName = val("f-name"); f.email = val("f-email"); f.phone = digits(val("f-phone"));
+    f.city = val("f-city"); f.dob = val("f-dob");
+    ok = setError("fullName", f.fullName.length < 3) && ok;
+    ok = setError("email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) && ok;
+    ok = setError("phone", !/^[6-9]\d{9}$/.test(f.phone.replace(/^91(?=\d{10}$)/, ""))) && ok;
+    ok = setError("city", f.city.length < 2) && ok;
+    var age = f.dob ? (Date.now() - new Date(f.dob).getTime()) / (365.25 * 24 * 3600 * 1000) : 0;
+    ok = setError("dob", !(age >= 18 && age < 110)) && ok;
+  }
+  if (n === 2){
+    f.employer = val("f-employer"); f.income = +digits(val("f-income")) || 0; f.experience = val("f-exp");
+    ok = setError("employment", !f.employment) && ok;
+    ok = setError("employer", f.employer.length < 2) && ok;
+    ok = setError("income", f.income < 10000) && ok;
+    ok = setError("experience", !f.experience) && ok;
+  }
+  if (n === 3){
+    f.emi = val("f-emi") === "" ? null : (+digits(val("f-emi")) || 0);
+    f.score = val("f-score");
+    ok = setError("emi", f.emi === null) && ok;
+    ok = setError("score", !f.score) && ok;
+    ok = setError("purpose", !f.purpose) && ok;
+  }
+  if (!ok){
+    var firstErr = $(".field.error input, .field.error select");
+    if (firstErr) firstErr.focus();
+    toast("A few fields need attention before you continue.");
+  }
+  return ok;
+}
+$$("[data-ob-next]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    if (obStep === 0){ setStep(1); return; }
+    if (validateStep(obStep)){ saveDemo(); setStep(obStep + 1); }
+  });
+});
+/* Live error clearing + income formatting */
+$$(".ob-card input, .ob-card select").forEach(function(input){
+  input.addEventListener("input", function(){
+    var wrap = input.closest(".field");
+    if (wrap) wrap.classList.remove("error");
+    if (input.id === "f-income" || input.id === "f-emi"){
+      var d = digits(input.value);
+      input.value = d ? (+d).toLocaleString("en-IN") : "";
+      updateAffordNote();
+    }
+    saveDemo();
+  });
+});
+function updateAffordNote(){
+  var income = +digits(val("f-income")) || state.form.income || 0;
+  var emi = +digits(val("f-emi")) || 0;
+  var note = $("#affordNote");
+  if (income > 0 && val("f-emi") !== ""){
+    var pct = Math.round((emi / income) * 100);
+    note.innerHTML = "Your existing EMIs are <b>" + pct + "% of income</b> (" + inr(emi) + " of " + inr(income) + "). " +
+      (pct <= 40 ? "That's within the comfortable range." : "That's above the 40% guide — a smaller limit may suit you better.");
+  }
+}
+
+/* Sample data fill */
+$("#fillSample").addEventListener("click", function(){
+  $("#f-name").value = "Aarav Sharma";
+  $("#f-email").value = "aarav.sharma@example.com";
+  $("#f-phone").value = "98765 43210";
+  $("#f-city").value = "Bengaluru";
+  $("#f-dob").value = "1996-04-12";
+  setPill("employment", "Salaried");
+  $("#f-employer").value = "Northwind Technologies";
+  $("#f-income").value = "85,000";
+  $("#f-exp").value = "3–5 years";
+  $("#f-emi").value = "12,500";
+  $("#f-score").value = "750+";
+  setPill("purpose", "Everyday spending");
+  $$(".field.error").forEach(function(f){ f.classList.remove("error"); });
+  updateAffordNote();
+  saveDemo();
+  toast("Sample details filled in — tap Get started.");
+});
+
+/* Review + confirm */
+function reviewSection(title, step, rows){
+  var html = '<div class="review-head"><h3>' + title + '</h3><button type="button" data-edit-step="' + step + '">Edit</button></div>';
+  rows.forEach(function(r){ html += '<div class="review-row"><span>' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b></div>"; });
+  return html;
+}
+function renderReview(){
+  var f = state.form;
+  var dobNice = f.dob ? new Date(f.dob).toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"numeric"}) : "—";
+  $("#reviewCard").innerHTML =
+    reviewSection("Profile", 1, [["Name", f.fullName || "—"], ["Email", f.email || "—"],
+      ["Mobile", "+91 " + (f.phone || "—")], ["City", f.city || "—"], ["Date of birth", dobNice]]) +
+    reviewSection("Work & income", 2, [["Employment", f.employment || "—"], ["Employer", f.employer || "—"],
+      ["Monthly income", inr(f.income || 0)], ["Experience", f.experience || "—"]]) +
+    reviewSection("Finances", 3, [["Existing EMIs", inr(f.emi || 0) + " / month"],
+      ["Credit score", f.score || "—"], ["Primary use", f.purpose || "—"]]);
+  $$("[data-edit-step]").forEach(function(b){
+    b.addEventListener("click", function(){ setStep(+b.getAttribute("data-edit-step")); });
+  });
+}
+$("#confirmBtn").addEventListener("click", function(){
+  var btn = this;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Checking eligibility…';
+  setTimeout(function(){
+    btn.disabled = false;
+    btn.innerHTML = 'Confirm &amp; check eligibility <svg width="18" height="18"><use href="#i-arrow"/></svg>';
+    if (state.form.fullName) state.user.fullName = state.form.fullName;
+    state.onboarded = true;
+    saveDemo();
+    syncUserUI();
+    $("#confirmTitle").textContent = "You're approved, " + firstName();
+    setStep(5);
+  }, reducedMotion() ? 200 : 1500);
+});
+
+/* ---------- Reveal ---------- */
+function playReveal(){
+  syncUserUI();
+  $("#revealTitle").textContent = "Congratulations, " + firstName();
+  var el = $("#revealAmount"), target = DATA.limit;
+  $("#revealCard").classList.remove("flipped");
+  $("#flipBtn").textContent = "Flip card to view terms";
+  if (reducedMotion()){ el.textContent = target.toLocaleString("en-IN"); return; }
+  var start = null, dur = 1500;
+  function frame(ts){
+    if (!start) start = ts;
+    var p = Math.min(1, (ts - start) / dur), eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(target * eased).toLocaleString("en-IN");
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  spawnConfetti();
+}
+function spawnConfetti(){
+  var box = $("#confetti");
+  box.innerHTML = "";
+  var colors = ["#2f7bff", "#12b981", "#f6d98a", "#ffffff", "#6d5cff"];
+  for (var i = 0; i < 70; i++){
+    var piece = document.createElement("i");
+    var size = 6 + Math.random() * 7;
+    piece.style.cssText = "left:" + (Math.random() * 100) + "%;width:" + size + "px;height:" + (size * 0.45) +
+      "px;background:" + colors[i % colors.length] + ";animation-duration:" + (2.6 + Math.random() * 2.2) +
+      "s;animation-delay:" + (Math.random() * 0.7) + "s;opacity:.95";
+    box.appendChild(piece);
+  }
+  setTimeout(function(){ box.innerHTML = ""; }, 6000);
+}
+$("#flipBtn").addEventListener("click", function(){
+  var card = $("#revealCard"), flipped = card.classList.toggle("flipped");
+  this.textContent = flipped ? "Back to card front" : "Flip card to view terms";
+});
+
+/* ---------- User identity sync ---------- */
+function syncUserUI(){
+  var name = state.user.fullName || "Aarav Sharma";
+  var initials = name.trim().split(/\s+/).map(function(w){ return w[0]; }).slice(0, 2).join("").toUpperCase();
+  $("#sideName").textContent = name;
+  $("#sideAvatar").textContent = initials;
+  $("#dashGreeting").textContent = "Good evening, " + firstName();
+  $("#cardName").textContent = name.toUpperCase();
+  $("#revealCardName").textContent = name.toUpperCase();
+}
+</script>
+
+<script>
+"use strict";
+/* ---------- Dashboard ---------- */
+function enterDashboard(){
+  syncUserUI();
+  if (state.dashLoaded) return;
+  state.dashLoaded = true;
+  setTimeout(function(){
+    $("#dashLoading").style.display = "none";
+    $("#dashContent").style.display = "block";
+    renderDashboard();
+  }, reducedMotion() ? 50 : 750);
+}
+function renderDashboard(){
+  updateCreditUI();
+  barChart($("#overviewMiniChart"), DATA.weekly, { height: 130, label: "This week's spending", tipPrefix: "Spent on " });
+  barChart($("#monthlyChart"), DATA.monthly, { height: 250, values: true, label: "Monthly spending July to December", tipPrefix: "Spent in " });
+  barChart($("#spendChart"), DATA.weekly, { height: 260, values: true, label: "Weekly spending", tipPrefix: "Spent on " });
+  groupedChart($("#incomeChart"), DATA.incomeVs);
+  donut($("#catDonut"), DATA.categories, 38450);
+  renderCategories();
+  renderTransactions();
+}
+function updateCreditUI(){
+  var avail = DATA.limit - DATA.outstanding;
+  var pct = Math.round((DATA.outstanding / DATA.limit) * 100);
+  $("#availCredit").textContent = inr(avail);
+  $("#outstandingAmt").textContent = inr(DATA.outstanding);
+  $("#utilMeter").style.width = pct + "%";
+  $("#utilPct").textContent = pct + "%";
+  $$(".util-pct-text").forEach(function(el){ el.textContent = pct + "%"; });
+  $$(".util-meter-fill").forEach(function(el){ el.style.width = pct + "%"; });
+  var paySub = $("#payBillSub");
+  if (paySub) paySub.textContent = DATA.outstanding === 0 ? "Nothing due — all clear" : inr(DATA.outstanding) + " due 5 Jan";
+  $("#utilNote").textContent = DATA.outstanding === 0
+    ? "Nothing outstanding — your full limit is available."
+    : "You've used " + pct + "% of your limit — " + (pct <= 30 ? "inside the healthy under-30% zone." : "above the healthy 30% mark; a part-payment would help.");
+  $$(".util-note-text").forEach(function(el){ el.textContent = $("#utilNote").textContent; });
+  donut($("#utilDonut"), [{ name: "Utilisation", value: DATA.outstanding, color: pct <= 30 ? "#0057ff" : "#e8930c" }], DATA.limit);
+  var advice = $("#utilAdvice");
+  if (advice) advice.textContent = DATA.outstanding === 0
+    ? "Nothing outstanding — your full limit is available and utilisation is 0%."
+    : (pct <= 30
+      ? "Staying under 30% is generally good for your credit score. You're at " + pct + "% — inside the healthy zone."
+      : "You're at " + pct + "% of your limit, above the healthy 30% mark — a part-payment would help.");
+  var note = $("#paymentConsistencyNote");
+  if (note) note.textContent = (state.demoPayments > 0
+      ? "You've paid " + inr(state.demoPayments) + " in this demo, so outstanding is now " + inr(DATA.outstanding) +
+        " and available credit is " + inr(avail) + ". "
+      : "Bill payments reduce your outstanding balance and utilisation. ") +
+    "December spending stays " + inr(38450) + " because it tracks purchases, not repayments — so the category and monthly charts don't move when you pay.";
+  var heroSmall = $("#heroBillSmall");
+  if (heroSmall) heroSmall.textContent = DATA.outstanding === 0 ? "Nothing outstanding" : inr(DATA.outstanding) + " outstanding";
+  var bUsed = $("#bentoUsed"), bAvail = $("#bentoAvail"), bMeter = $("#bentoMeter");
+  if (bUsed) bUsed.textContent = "Used " + inr(DATA.outstanding);
+  if (bAvail) bAvail.textContent = inr(avail) + " available";
+  if (bMeter) bMeter.style.width = pct + "%";
+  var healthy = pct <= 30;
+  var hPct = $("#heroUtilPct"), hNote = $("#heroUtilNote"), ring = $("#heroRingFill");
+  if (hPct) hPct.textContent = pct + "% used";
+  if (hNote) hNote.textContent = DATA.outstanding === 0 ? "Nothing outstanding" : (healthy ? "Healthy utilisation" : "Above healthy 30%");
+  if (ring) ring.style.strokeDashoffset = String(Math.round(88 * (1 - DATA.outstanding / DATA.limit)));
+  var bPct = $("#bentoUtilPct"), bNote = $("#bentoUtilNote");
+  if (bPct) bPct.textContent = pct + "% of " + inr(DATA.limit) + " limit";
+  if (bNote) bNote.textContent = DATA.outstanding === 0 ? "All clear" : (healthy ? "Healthy range" : "Above healthy 30%");
+}
+function renderCategories(){
+  $("#catList").innerHTML = DATA.categories.map(function(c){
+    var pct = Math.round((c.value / 38450) * 100);
+    return '<button class="cat-row" data-cat="' + c.name + '"><i style="background:' + c.color + '"></i>' +
+      "<div><b>" + c.name + "</b><br><span>" + c.note + " · " + pct + '%</span></div>' +
+      '<span class="cat-amt num">' + inr(c.value) + "</span></button>";
+  }).join("");
+  $$("#catList .cat-row").forEach(function(row){
+    row.addEventListener("click", function(){
+      var c = DATA.categories.filter(function(x){ return x.name === row.getAttribute("data-cat"); })[0];
+      toast(c.name + ": " + inr(c.value) + " in December (" + c.note.toLowerCase() + ").");
+    });
+  });
+}
+
+/* Transactions */
+function txRow(tx){
+  var style = CAT_STYLE[tx.category] || CAT_STYLE.Shopping;
+  var positive = tx.amount > 0;
+  return '<div class="tx"><span class="tx-ava" style="background:' + style.bg + ";color:" + style.fg + '">' +
+    esc(tx.merchant.charAt(0)) + "</span><div><b>" + esc(tx.merchant) + "</b><span>" + esc(tx.category) + " · " + esc(tx.date) + "</span></div>" +
+    '<div class="tx-amt"><b class="num ' + (positive ? "amt-pos" : "amt-neg") + '">' + (positive ? "+" : "−") + inr(tx.amount) +
+    "</b><span>" + esc(tx.status) + "</span></div></div>";
+}
+function renderTransactions(){
+  $("#recentTx").innerHTML = DATA.transactions.slice(0, 5).map(txRow).join("");
+  var q = state.txQuery.toLowerCase();
+  var list = DATA.transactions.filter(function(tx){
+    var inFilter = state.txFilter === "All" || tx.category === state.txFilter;
+    var inQuery = !q || (tx.merchant + " " + tx.category).toLowerCase().indexOf(q) !== -1;
+    return inFilter && inQuery;
+  });
+  $("#allTx").innerHTML = list.map(txRow).join("");
+  var sub = $("#txCountSub");
+  if (sub) sub.textContent = "December 2026 · showing " + list.length + " of " + DATA.transactions.length + " transactions · sample activity";
+  $("#txEmpty").style.display = list.length ? "none" : "block";
+  $("#allTx").style.display = list.length ? "flex" : "none";
+}
+$$("#txFilters .filter-chip").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    $$("#txFilters .filter-chip").forEach(function(c){ c.classList.remove("active"); });
+    chip.classList.add("active");
+    state.txFilter = chip.getAttribute("data-filter");
+    renderTransactions();
+  });
+});
+$("#txSearch").addEventListener("input", function(){ state.txQuery = this.value; renderTransactions(); });
+function clearTxFilters(){
+  state.txQuery = ""; state.txFilter = "All"; $("#txSearch").value = "";
+  $$("#txFilters .filter-chip").forEach(function(c){ c.classList.toggle("active", c.getAttribute("data-filter") === "All"); });
+  renderTransactions();
+}
+$("#txReset").addEventListener("click", clearTxFilters);
+$("#txClear").addEventListener("click", clearTxFilters);
+
+/* Tabs (sidebar + bottom nav + jump buttons) */
+function setTab(name){
+  $$(".tab-panel").forEach(function(p){ p.classList.toggle("active", p.id === "tab-" + name); });
+  $$("[data-tab]").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-tab") === name); });
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", function(e){
+  var t = e.target.closest ? e.target.closest("[data-tab]") : null;
+  if (t){ setTab(t.getAttribute("data-tab")); return; }
+  var j = e.target.closest ? e.target.closest("[data-tab-jump]") : null;
+  if (j) setTab(j.getAttribute("data-tab-jump"));
+});
+
+/* Analytics period toggle */
+$$("[data-period]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    $$("[data-period]").forEach(function(b){ b.classList.remove("active"); });
+    btn.classList.add("active");
+    if (btn.getAttribute("data-period") === "week"){
+      $("#spendChartTitle").textContent = "Weekly spending";
+      $("#spendChartSub").textContent = "This week · ₹11,240 total";
+      $("#spendInsight").innerHTML = "Saturday is your biggest spend day at <b>₹2,640</b> — mostly dining and shopping. Weekday spending averages a calmer ₹1,378.";
+      barChart($("#spendChart"), DATA.weekly, { height: 260, values: true, label: "Weekly spending", tipPrefix: "Spent on " });
+    } else {
+      $("#spendChartTitle").textContent = "Monthly spending";
+      $("#spendChartSub").textContent = "July – December 2026 · ₹2,03,200 total";
+      $("#spendInsight").innerHTML = "Spending has risen <b>29% since July</b>, with December the highest month. Income grew too — your savings rate is still 55%.";
+      barChart($("#spendChart"), DATA.monthly, { height: 260, values: true, label: "Monthly spending", tipPrefix: "Spent in " });
+    }
+  });
+});
+
+/* Quick actions */
+function payBillModal(){
+  if (DATA.outstanding <= 0){
+    openModal('<h3 id="modalTitle">Nothing to pay</h3><p class="modal-sub">Your outstanding balance is ₹0. Your full ' +
+      inr(DATA.limit) + ' limit is available.</p><div class="ob-actions"><button class="btn btn-primary" onclick="closeModal()">Done</button></div>');
+    return;
+  }
+  var full = DATA.outstanding, min = Math.min(full, Math.max(500, Math.round(full * 0.05)));
+  openModal(
+    '<h3 id="modalTitle">Pay your bill</h3>' +
+    '<p class="modal-sub">Outstanding ' + inr(full) + ', due 5 Jan 2027. This is a demo — no money moves.</p>' +
+    '<div class="amount-choices" id="payChoices">' +
+      '<button data-amt="' + full + '" class="selected">' + inr(full) + "<br><small>Full amount</small></button>" +
+      '<button data-amt="' + min + '">' + inr(min) + "<br><small>Minimum due</small></button>" +
+      '<button data-amt="' + Math.min(10000, full) + '">' + inr(Math.min(10000, full)) + "<br><small>Part payment</small></button>" +
+    "</div>" +
+    '<div class="field" style="margin-top:20px"><label for="payCustom">Or enter a custom amount</label>' +
+      '<div class="prefix-wrap"><span>₹</span><input id="payCustom" type="text" inputmode="numeric" placeholder="e.g. 7,500"></div>' +
+      '<p class="err" id="payCustomErr">Enter an amount between ₹1 and ' + inr(full) + '.</p></div>' +
+    '<div class="ob-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>' +
+    '<button class="btn btn-primary" id="payConfirm">Pay ' + inr(full) + "</button></div>"
+  );
+  var chosen = full;
+  $$("#payChoices button").forEach(function(b){
+    b.addEventListener("click", function(){
+      $$("#payChoices button").forEach(function(x){ x.classList.remove("selected"); });
+      b.classList.add("selected");
+      chosen = +b.getAttribute("data-amt");
+      $("#payCustom").value = "";
+      $("#payCustom").closest(".field").classList.remove("error");
+      $("#payConfirm").disabled = false;
+      $("#payConfirm").textContent = "Pay " + inr(chosen);
+    });
+  });
+  $("#payCustom").addEventListener("input", function(){
+    var d = this.value.replace(/[^\d]/g, "");
+    this.value = d ? (+d).toLocaleString("en-IN") : "";
+    $$("#payChoices button").forEach(function(x){ x.classList.remove("selected"); });
+    chosen = +d || 0;
+    var bad = !(chosen >= 1 && chosen <= full);
+    this.closest(".field").classList.toggle("error", !!d && bad);
+    $("#payConfirm").disabled = bad;
+    $("#payConfirm").textContent = bad ? "Enter a valid amount" : "Pay " + inr(chosen);
+  });
+  $("#payConfirm").addEventListener("click", function(){
+    if (!(chosen >= 1 && chosen <= DATA.outstanding)) return;
+    var btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Processing…';
+    setTimeout(function(){
+      DATA.outstanding = Math.max(0, DATA.outstanding - chosen);
+      DATA.transactions.unshift({ merchant:"Bill payment received", category:"Payments", date:"22 Dec, just now", amount:chosen, status:"Credited" });
+      state.demoPayments += chosen;
+      saveDemo();
+      updateCreditUI();
+      renderTransactions();
+      closeModal();
+      toast("Payment of " + inr(chosen) + " recorded. Outstanding is now " + inr(DATA.outstanding) + ".");
+    }, reducedMotion() ? 150 : 950);
+  });
+}
+function splitModal(){
+  var options = DATA.transactions.filter(function(t){ return t.amount <= -2000; }).map(function(t){
+    return '<option value="' + Math.abs(t.amount) + '">' + t.merchant + " — " + inr(t.amount) + "</option>";
+  }).join("");
+  openModal(
+    '<h3 id="modalTitle">Split a purchase</h3>' +
+    '<p class="modal-sub">Convert a big purchase into monthly instalments at a sample 12% p.a. Shown for illustration only.</p>' +
+    '<div class="field" style="margin-top:22px"><label for="splitTx">Purchase</label><select id="splitTx">' + options + "</select></div>" +
+    '<div class="field"><label>Tenure</label><div class="pill-group" id="splitTenure">' +
+      '<button type="button" class="pill selected" data-months="3">3 months</button>' +
+      '<button type="button" class="pill" data-months="6">6 months</button>' +
+      '<button type="button" class="pill" data-months="12">12 months</button></div></div>' +
+    '<div class="insight" style="margin-top:4px"><svg width="22" height="22"><use href="#i-users"/></svg><p id="splitResult"></p></div>' +
+    '<div class="ob-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>' +
+    '<button class="btn btn-primary" id="splitConfirm">Confirm split</button></div>'
+  );
+  var months = 3;
+  function update(){
+    var amt = +$("#splitTx").value;
+    var total = amt * (1 + 0.12 * months / 12);
+    $("#splitResult").innerHTML = "You'd pay <b>" + inr(total / months) + "/month</b> for " + months +
+      " months (total " + inr(total) + ", including sample interest of " + inr(total - amt) + ").";
+  }
+  $$("#splitTenure .pill").forEach(function(p){
+    p.addEventListener("click", function(){
+      $$("#splitTenure .pill").forEach(function(x){ x.classList.remove("selected"); });
+      p.classList.add("selected");
+      months = +p.getAttribute("data-months");
+      update();
+    });
+  });
+  $("#splitTx").addEventListener("change", update);
+  update();
+  $("#splitConfirm").addEventListener("click", function(){
+    closeModal();
+    toast("Purchase split into " + months + " monthly instalments (demo).");
+  });
+}
+/* Sample statement as a professionally formatted PDF, generated
+   entirely in the browser (no server, no library). */
+function pdfSafe(t){
+  return String(t).replace(/₹/g, "Rs. ").replace(/[•·]/g, "-")
+    .replace(/[–—]/g, "-").replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
+    .replace(/[^\x20-\x7E]/g, "");
+}
+function pdfEsc(t){ return pdfSafe(t).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
+function buildStatementPdf(){
+  var avail = DATA.limit - DATA.outstanding;
+  var pct = Math.round((DATA.outstanding / DATA.limit) * 100);
+  var minDue = DATA.outstanding === 0 ? 0 : Math.min(DATA.outstanding, Math.max(500, Math.round(DATA.outstanding * 0.05)));
+  var NAVY = "0.027 0.086 0.200", BLUE = "0 0.341 1", MUTED = "0.353 0.420 0.522",
+      LIGHT = "0.965 0.976 1", LINE = "0.890 0.918 0.965", MINT = "0.039 0.478 0.337", WHITE = "1 1 1";
+  var pages = [], ops = [];
+  function rect(x, y, w, h, color){ ops.push(color + " rg " + x + " " + y + " " + w + " " + h + " re f"); }
+  function text(x, y, size, bold, color, str, align){
+    var s = pdfSafe(str);
+    var w = s.length * size * (bold ? 0.58 : 0.52);
+    if (align === "right") x -= w;
+    if (align === "center") x -= w / 2;
+    ops.push("BT /" + (bold ? "F2" : "F1") + " " + size + " Tf " + color + " rg " +
+      x.toFixed(1) + " " + y + " Td (" + pdfEsc(s) + ") Tj ET");
+  }
+  function footer(pageNo, total){
+    rect(0, 0, 595, 46, NAVY);
+    text(42, 28, 8.5, true, WHITE, "PROTOTYPE DISCLAIMER");
+    text(42, 16, 8, false, "0.663 0.741 0.878",
+      "Sample statement from the Fiora.1 design prototype. Not a bank, NBFC or lender; no real account, balance or payment.");
+    text(553, 16, 8, false, "0.663 0.741 0.878", "Page " + pageNo + " of " + total, "right");
+  }
+  function tableHead(y){
+    rect(42, y - 6, 511, 26, NAVY);
+    text(54, y + 3, 9, true, WHITE, "DATE");
+    text(150, y + 3, 9, true, WHITE, "MERCHANT");
+    text(330, y + 3, 9, true, WHITE, "CATEGORY");
+    text(428, y + 3, 9, true, WHITE, "STATUS");
+    text(541, y + 3, 9, true, WHITE, "AMOUNT", "right");
+    return y - 30;
+  }
+  var txs = DATA.transactions;
+  var firstRows = 13, laterRows = 26;
+  var totalPages = 1 + Math.max(0, Math.ceil((txs.length - firstRows) / laterRows));
+  var idx = 0;
+  for (var page = 1; page <= totalPages; page++){
+    ops = [];
+    if (page === 1){
+      rect(0, 732, 595, 110, NAVY);
+      rect(0, 726, 595, 6, BLUE);
+      text(42, 792, 27, true, WHITE, "Fiora.1");
+      text(42, 770, 10, true, "0.553 0.698 1", "SAMPLE CREDIT CARD STATEMENT");
+      text(42, 752, 9.5, false, "0.663 0.741 0.878", "Design prototype - sample data only");
+      rect(408, 776, 145, 30, BLUE);
+      text(480, 787, 10, true, WHITE, "PROTOTYPE - SAMPLE", "center");
+      text(553, 756, 9.5, false, "0.663 0.741 0.878", "Statement period: 21 Nov - 20 Dec 2026", "right");
+      text(553, 742, 9.5, false, "0.663 0.741 0.878", "Bill due: 5 Jan 2027", "right");
+
+      text(42, 696, 10, true, MUTED, "CARD HOLDER");
+      text(42, 676, 15, true, NAVY, state.user.fullName || "Aarav Sharma");
+      text(42, 658, 10, false, MUTED, "Card 5312 **** **** 4021  -  Valid thru 12/29  -  Sample account");
+      text(553, 696, 10, true, MUTED, "MINIMUM DUE", "right");
+      text(553, 676, 15, true, NAVY, "Rs. " + minDue.toLocaleString("en-IN"), "right");
+      text(553, 658, 10, false, MUTED, DATA.outstanding === 0 ? "Nothing outstanding" : "Due 5 Jan 2027", "right");
+
+      var boxes = [
+        ["CREDIT LIMIT", "Rs. " + DATA.limit.toLocaleString("en-IN")],
+        ["OUTSTANDING", "Rs. " + DATA.outstanding.toLocaleString("en-IN")],
+        ["AVAILABLE CREDIT", "Rs. " + avail.toLocaleString("en-IN")]
+      ];
+      boxes.forEach(function(b, i){
+        var x = 42 + i * 174;
+        rect(x, 566, 163, 68, LIGHT);
+        rect(x, 628, 163, 6, i === 1 ? BLUE : "0.071 0.725 0.506");
+        text(x + 14, 612, 8.5, true, MUTED, b[0]);
+        text(x + 14, 586, 16, true, NAVY, b[1]);
+      });
+      text(42, 544, 10, false, MUTED,
+        "Utilisation: " + pct + "% of limit" + (pct <= 30 ? " (inside the healthy under-30% zone)" : " (above the healthy 30% mark)"));
+      text(42, 528, 10, false, MUTED,
+        "December spending: Rs. 38,450 across 46 transactions (purchases; repayments do not change it)");
+      text(42, 500, 13, true, NAVY, "Recent transactions");
+      text(553, 500, 9.5, false, MUTED, "Showing " + txs.length + " entries from this demo", "right");
+      var y = tableHead(476);
+    } else {
+      rect(0, 796, 595, 46, NAVY);
+      text(42, 812, 15, true, WHITE, "Fiora.1");
+      text(553, 812, 9.5, false, "0.663 0.741 0.878", "Sample statement (continued) - prototype", "right");
+      y = tableHead(758);
+    }
+    var rowsHere = page === 1 ? firstRows : laterRows;
+    for (var r = 0; r < rowsHere && idx < txs.length; r++, idx++){
+      var t = txs[idx];
+      if (r % 2 === 0) rect(42, y - 7, 511, 24, LIGHT);
+      text(54, y, 9.5, false, MUTED, t.date);
+      text(150, y, 10, true, NAVY, t.merchant.slice(0, 30));
+      text(330, y, 9.5, false, MUTED, t.category);
+      text(428, y, 9.5, false, MUTED, t.status);
+      text(541, y, 10, true, t.amount > 0 ? MINT : NAVY,
+        (t.amount > 0 ? "+ Rs. " : "- Rs. ") + Math.abs(t.amount).toLocaleString("en-IN"), "right");
+      y -= 24;
+    }
+    if (page === totalPages){
+      var paid = txs.filter(function(t){ return t.amount > 0; })
+        .reduce(function(a, t){ return a + t.amount; }, 0);
+      var spent = txs.filter(function(t){ return t.amount < 0; })
+        .reduce(function(a, t){ return a - t.amount; }, 0);
+      y -= 10;
+      rect(42, y - 34, 511, 44, LIGHT);
+      text(54, y, 10, false, MUTED, "Payments credited in entries shown");
+      text(541, y, 10, true, MINT, "+ Rs. " + paid.toLocaleString("en-IN"), "right");
+      text(54, y - 18, 10, false, MUTED, "Spending in entries shown");
+      text(541, y - 18, 10, true, NAVY, "- Rs. " + spent.toLocaleString("en-IN"), "right");
+      text(42, y - 58, 9, false, MUTED,
+        "Sample terms: Rs. 0 joining/annual fee (demo), 36% p.a. sample APR on revolving balances, up to 45 days interest-free,");
+      text(42, y - 72, 9, false, MUTED,
+        "billing cycle 21st-20th, bill due 5th of next month. A real product would issue a Key Facts Statement via its lending partner.");
+    }
+    footer(page, totalPages);
+    pages.push(ops.join("\n"));
+  }
+  /* Assemble PDF objects with a correct cross-reference table */
+  var objects = [];
+  objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  var kids = pages.map(function(_, i){ return (5 + i * 2) + " 0 R"; }).join(" ");
+  objects[2] = "<< /Type /Pages /Kids [" + kids + "] /Count " + pages.length + " >>";
+  objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+  objects[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
+  pages.forEach(function(content, i){
+    var pageId = 5 + i * 2, contentId = pageId + 1;
+    objects[pageId] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] " +
+      "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + contentId + " 0 R >>";
+    objects[contentId] = "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream";
+  });
+  var pdf = "%PDF-1.4\n", offsets = [];
+  for (var id = 1; id < objects.length; id++){
+    offsets[id] = pdf.length;
+    pdf += id + " 0 obj\n" + objects[id] + "\nendobj\n";
+  }
+  var xrefAt = pdf.length, count = objects.length;
+  pdf += "xref\n0 " + count + "\n0000000000 65535 f \n";
+  for (var j = 1; j < count; j++)
+    pdf += ("0000000000" + offsets[j]).slice(-10) + " 00000 n \n";
+  pdf += "trailer\n<< /Size " + count + " /Root 1 0 R >>\nstartxref\n" + xrefAt + "\n%%EOF";
+  return new Blob([pdf], { type: "application/pdf" });
+}
+function downloadStatement(){
+  var blob = buildStatementPdf();
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "fiora1-sample-statement.pdf";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  toast("Sample statement PDF downloaded.");
+}
+$("#bellBtn").addEventListener("click", function(){
+  openModal(
+    '<h3 id="modalTitle">Notifications</h3>' +
+    '<div style="margin-top:14px">' +
+    '<div class="cc-row"><span class="cc-ic" style="background:var(--amber-bg);color:var(--amber)"><svg width="20" height="20"><use href="#i-cal"/></svg></span>' +
+      "<div><b>Bill due 5 January</b><span>" + (DATA.outstanding === 0 ? "Nothing outstanding — all clear" : inr(DATA.outstanding) + " outstanding · minimum due " + inr(Math.min(DATA.outstanding, Math.max(500, Math.round(DATA.outstanding * 0.05))))) + "</span></div></div>" +
+    '<div class="cc-row"><span class="cc-ic" style="background:var(--sky);color:var(--blue)"><svg width="20" height="20"><use href="#i-chart"/></svg></span>' +
+      "<div><b>December summary ready</b><span>You spent ₹38,450 — shopping was the top category</span></div></div>" +
+    '<div class="cc-row"><span class="cc-ic" style="background:var(--mint-bg);color:#0a7a56"><svg width="20" height="20"><use href="#i-trend"/></svg></span>' +
+      "<div><b>" + (DATA.outstanding === 0 ? "Nothing outstanding" : (Math.round(DATA.outstanding / DATA.limit * 100) <= 30 ? "Utilisation in healthy zone" : "Utilisation above 30%")) + "</b><span>" +
+        (DATA.outstanding === 0 ? "Your full " + inr(DATA.limit) + " limit is available" :
+          Math.round(DATA.outstanding / DATA.limit * 100) + "% of your limit used · " + inr(DATA.limit - DATA.outstanding) + " available") + "</span></div></div>" +
+    "</div>" +
+    '<div class="ob-actions"><button class="btn btn-primary" onclick="closeModal()">Got it</button></div>'
+  );
+  var badge = $("#bellBtn .dot-badge");
+  if (badge) badge.remove();
+});
+
+/* Spending limit sliders */
+$$("[data-limit-name]").forEach(function(slider){
+  var out = $("#" + slider.id + "Out");
+  slider.addEventListener("input", function(){
+    if (out) out.textContent = inr(+slider.value);
+    state.limits[slider.id] = +slider.value;
+    saveDemo();
+  });
+  slider.addEventListener("change", function(){ toast(slider.getAttribute("data-limit-name") + " set to " + inr(+slider.value) + " per day."); });
+});
+
+/* Card number show/hide */
+var numberShown = false;
+$("#toggleNumber").addEventListener("click", function(){
+  numberShown = !numberShown;
+  $("#cardNumber").innerHTML = numberShown
+    ? "5312&nbsp;&nbsp;8841&nbsp;&nbsp;2073&nbsp;&nbsp;4021"
+    : "5312&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;4021";
+  this.innerHTML = '<svg width="18" height="18"><use href="#i-eye"/></svg> ' + (numberShown ? "Hide number" : "Show number");
+});
+
+/* Reset demo: restore every original sample value */
+function resetDemoModal(){
+  openModal(
+    '<h3 id="modalTitle">Reset the demo?</h3>' +
+    '<p class="modal-sub">This restores the original sample account — outstanding ' + inr(DEFAULT_DEMO.outstanding) +
+    ', the 12 sample transactions, default card controls and spending limits — and clears the demo details saved in this browser.</p>' +
+    '<div class="ob-actions"><button class="btn btn-ghost" onclick="closeModal()">Keep my demo</button>' +
+    '<button class="btn btn-primary" id="resetConfirm">Reset demo</button></div>'
+  );
+  $("#resetConfirm").addEventListener("click", function(){
+    try { localStorage.removeItem(DEMO_KEY); } catch (e) {}
+    var fresh = JSON.parse(JSON.stringify(DEFAULT_DEMO));
+    DATA.outstanding = fresh.outstanding;
+    DATA.transactions = fresh.transactions;
+    state.cardControls = fresh.cardControls;
+    state.limits = fresh.limits;
+    state.user = { fullName:"Aarav Sharma" };
+    state.form = {};
+    state.demoPayments = 0;
+    state.onboarded = false;
+    $$(".field.error").forEach(function(f){ f.classList.remove("error"); });
+    $$("[data-pill-group] .pill").forEach(function(p){ p.classList.remove("selected"); });
+    clearTxFilters();
+    if (numberShown) $("#toggleNumber").click();
+    applyDemoToUI();
+    if (state.dashLoaded) renderDashboard();
+    closeModal();
+    toast("Demo reset — original sample values restored.");
+  });
+}
+
+/* Init: restore any saved demo state, then paint */
+loadDemo();
+applyDemoToUI();
+syncUserUI();
+setStep(0);
+</script>
+
+<!-- ============================================================
+     Final UI/UX polish layer
+     Visual refinement only: typography, depth, spacing, states
+     and responsive behaviour. No data, figures or flow logic
+     above is changed by this layer.
+     ============================================================ -->
+<style>
+  :root{
+    --line:#e2eaf6;
+    --shadow:0 24px 60px -22px rgba(7,22,51,.28),0 4px 16px -6px rgba(7,22,51,.10);
+    --shadow-sm:0 10px 32px -14px rgba(7,22,51,.20),0 2px 8px -3px rgba(7,22,51,.08);
+    --shadow-lift:0 32px 72px -26px rgba(7,22,51,.34),0 6px 20px -8px rgba(7,22,51,.12);
+  }
+  body{text-rendering:optimizeLegibility}
+  ::selection{background:var(--sky-2);color:var(--navy)}
+  h1,h2,h3{text-wrap:balance}
+  p{text-wrap:pretty}
+  .num{font-variant-numeric:tabular-nums lining-nums}
+  :focus-visible{outline:3px solid rgba(0,87,255,.5);outline-offset:3px}
+
+  /* Buttons, chips, logo */
+  .btn{letter-spacing:-.01em;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}
+  .btn svg{transition:transform .18s ease}
+  .btn:hover svg{transform:translateX(2px)}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .btn-primary{background:linear-gradient(180deg,#1a68ff,#0057ff 55%,#004fe0);box-shadow:0 16px 34px -12px rgba(0,87,255,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn-primary:hover{background:linear-gradient(180deg,#2f7bff,#0057ff 55%,#0049d6);box-shadow:0 20px 40px -12px rgba(0,87,255,.65),inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn-navy{background:linear-gradient(180deg,var(--navy-2),var(--navy));box-shadow:0 14px 30px -14px rgba(7,22,51,.55)}
+  .btn-ghost{box-shadow:0 2px 10px -4px rgba(7,22,51,.12)}
+  .btn-ghost:hover{border-color:#c4d7f8;box-shadow:0 8px 22px -10px rgba(7,22,51,.2)}
+  .btn-white{box-shadow:0 16px 36px -14px rgba(0,20,60,.55)}
+  .chip{border:1px solid transparent}
+  .chip-blue{border-color:#d3e1ff}
+  .chip-mint{border-color:#bfe9d8}
+  .chip-amber{border-color:#f3ddba}
+  .logo{white-space:nowrap;letter-spacing:-.02em}
+  .logo-mark{background:linear-gradient(150deg,var(--navy-2),var(--navy));box-shadow:0 10px 22px -10px rgba(7,22,51,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+
+  /* Navigation */
+  .nav{transition:box-shadow .25s ease,background .25s ease}
+  .nav.scrolled{background:rgba(255,255,255,.94);box-shadow:0 12px 36px -20px rgba(7,22,51,.35)}
+  .nav-links{gap:6px}
+  .nav-links a{padding:9px 14px;border-radius:999px;transition:background .18s ease,color .18s ease}
+  .nav-links a:hover{background:var(--sky);color:var(--navy)}
+  .mobile-menu{box-shadow:0 24px 44px -24px rgba(7,22,51,.35)}
+  .mobile-menu a{padding:14px 6px}
+
+  /* Hero */
+  .hero{background:
+    radial-gradient(ellipse 62% 52% at 82% 8%,rgba(0,87,255,.10),transparent 68%),
+    radial-gradient(ellipse 46% 40% at 8% 0%,rgba(18,185,129,.07),transparent 70%),
+    linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:auto,auto,72px 72px,72px 72px;background-position:center top}
+  .hero-in{padding:92px 24px 104px}
+  .hero h1{letter-spacing:-.035em}
+  .hero-sub{font-size:19px}
+  .hero-stats b{letter-spacing:-.02em}
+  .hero-visual::before{content:"";position:absolute;right:-4%;top:-3%;width:78%;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 38% 34%,#eaf1ff 0%,#dbe7ff 58%,rgba(219,231,255,0) 72%);z-index:0}
+  .hero-visual::after{content:"";position:absolute;left:6%;bottom:9%;width:72%;height:44px;border-radius:50%;
+    background:rgba(7,22,51,.28);filter:blur(30px);z-index:0}
+
+  /* Credit card visual (hero, reveal, My Card) */
+  .fiora-card{background:linear-gradient(135deg,#10295e 0%,#071633 52%,#0d3278 100%);
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 48px 90px -28px rgba(7,22,51,.58),0 14px 34px -16px rgba(7,22,51,.45),inset 0 1px 0 rgba(255,255,255,.22);
+    transition:transform .35s ease,box-shadow .35s ease;will-change:transform}
+  .fiora-card::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(115deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 34%,transparent 52%),
+               radial-gradient(ellipse 70% 90% at 88% -10%,rgba(47,123,255,.42),transparent 62%)}
+  .fiora-card::after{content:"";position:absolute;inset:1px;border-radius:25px;z-index:1;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+  .fiora-card>*{position:relative;z-index:2}
+  .fiora-card .petals{position:absolute;z-index:0}
+  .fiora-card .frozen-badge{position:absolute;z-index:5;backdrop-filter:blur(2px)}
+  .fiora-card .fc-brand{letter-spacing:-.02em;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+  .fiora-card .fc-chip{background:linear-gradient(135deg,#f9e2a0,#e3b954 55%,#c9962e);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 4px 12px -4px rgba(0,0,0,.5)}
+  .fiora-card .fc-num{text-shadow:0 2px 16px rgba(0,0,0,.4)}
+  .fiora-card .fc-value{letter-spacing:.1em}
+  .mini-panel{border-radius:26px;box-shadow:var(--shadow-lift)}
+  .mini-panel .mp-amount{letter-spacing:-.03em}
+  .mini-bars i{background:linear-gradient(180deg,#c9dbff,#aec8ff)}
+  .mini-bars i.hot{background:linear-gradient(180deg,#2f7bff,#0057ff);box-shadow:0 8px 18px -8px rgba(0,87,255,.7)}
+  .float-chip{border-radius:18px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+
+  /* Ticker */
+  .ticker{background:linear-gradient(90deg,var(--navy),#0a2150 50%,var(--navy))}
+  .ticker:hover .ticker-track{animation-play-state:paused}
+
+  /* Sections & landing cards */
+  section{padding:100px 0}
+  .sec-head h2{letter-spacing:-.03em}
+  .steps{gap:20px}
+  .steps::before{display:none}
+  .step{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px 26px;
+    transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+  .step:hover{transform:translateY(-4px);box-shadow:var(--shadow-sm);border-color:#cfdefa;background:#fff}
+  .step .step-n{background:linear-gradient(150deg,var(--navy-2),var(--navy));border-radius:17px}
+  .step:nth-child(2) .step-n{background:linear-gradient(150deg,#2f7bff,#0057ff)}
+  .step:nth-child(3) .step-n{background:linear-gradient(150deg,#8a7bff,#6d5cff)}
+  .step:nth-child(4) .step-n{background:linear-gradient(150deg,#1ed39a,#0da271)}
+  .bento{gap:18px}
+  .bento-card{border-radius:30px;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+  .bento-card:hover{border-color:#cfdefa;box-shadow:var(--shadow-lift)}
+  .bento-card:nth-child(3){grid-column:span 3}
+  .bento-card:nth-child(4){grid-column:span 3}
+  .bento-card:nth-child(5){grid-column:span 6;display:grid;grid-template-columns:1.05fr .95fr;column-gap:44px;align-items:center}
+  .bento-card:nth-child(5) .bento-ic{grid-column:1}
+  .bento-card:nth-child(5) h3{grid-column:1}
+  .bento-card:nth-child(5) p{grid-column:1}
+  .bento-card:nth-child(5) .split-demo{grid-column:2;grid-row:1/4;margin-top:0}
+  .b-navy{background:linear-gradient(140deg,#0d2a63,var(--navy) 72%)}
+  .b-navy:hover{border-color:transparent}
+  .split-demo div{transition:border-color .2s ease,background .2s ease}
+  .split-demo div:hover{border-color:#cfdefa;background:#fff}
+  .control-card{border-radius:30px;box-shadow:var(--shadow-lift)}
+  .cc-row{border-radius:16px;padding-left:10px;padding-right:10px;margin:0 -10px;transition:background .2s ease}
+  .cc-row:hover{background:var(--bg-soft)}
+  .switch{box-shadow:inset 0 2px 6px rgba(7,22,51,.14)}
+  .switch.on{background:linear-gradient(180deg,#2f7bff,#0057ff)}
+  .switch:active::after{width:28px}
+  .switch.on:active::after{left:21px}
+  .security{box-shadow:0 40px 90px -40px rgba(7,22,51,.65)}
+  .sec-card{transition:transform .25s ease,background .25s ease,border-color .25s ease}
+  .sec-card:hover{transform:translateY(-4px);background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
+  .cta{background:linear-gradient(135deg,#1a68ff,#0057ff 48%,#003bb8);box-shadow:0 40px 90px -42px rgba(0,87,255,.75)}
+  .cta h2{letter-spacing:-.03em}
+  .faq-item{transition:border-color .25s ease,box-shadow .25s ease}
+  .faq-item:hover{border-color:#cfdefa}
+  .faq-item.open{border-color:#b9d0fb;box-shadow:var(--shadow-sm)}
+  .faq-q svg{box-sizing:content-box;padding:7px;background:var(--sky);border-radius:50%}
+  .faq-item.open .faq-q svg{background:var(--blue);color:#fff}
+  footer .foot-grid a,footer .foot-grid button{transition:color .18s ease,transform .18s ease;min-height:0;text-align:left}
+  footer .foot-grid a:hover,footer .foot-grid button:hover{color:var(--blue);transform:translateX(3px)}
+  footer .foot-brand .logo{display:inline-flex}
+  footer .foot-brand .logo:hover{transform:none;color:var(--navy)}
+
+  /* Onboarding & reveal */
+  .ob-side{background:linear-gradient(165deg,#0d2a63,var(--navy) 72%)}
+  .ob-step.current{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  .ob-main{background:radial-gradient(ellipse 70% 44% at 50% -6%,#e7efff,transparent 70%),var(--bg-soft)}
+  .ob-progress i{background:linear-gradient(90deg,#2f7bff,#0057ff)}
+  .ob-card{border-radius:30px;box-shadow:var(--shadow)}
+  .field input,.field select{transition:border-color .2s ease,box-shadow .2s ease}
+  .field input:hover,.field select:hover{border-color:#c4d7f8}
+  .field input::placeholder{color:#a7b5ca;font-weight:500}
+  .pill{transition:all .18s ease}
+  .pill:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+  .pill.selected{background:linear-gradient(180deg,var(--navy-2),var(--navy));box-shadow:0 12px 26px -12px rgba(7,22,51,.55)}
+  .welcome-art .wa{box-shadow:var(--shadow-sm);transition:transform .25s ease,box-shadow .25s ease}
+  .welcome-art .wa:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .review-head button{min-height:0}
+  .confirm-badge{box-shadow:0 22px 44px -20px rgba(18,185,129,.55)}
+  .reveal-amount{letter-spacing:-.04em;text-shadow:0 18px 60px rgba(0,87,255,.45)}
+  .reveal-back{box-shadow:var(--shadow-lift)}
+  .btn-outline-light{backdrop-filter:blur(6px)}
+
+  /* Dashboard shell */
+  .sidebar{background:linear-gradient(180deg,#fff,#fbfcff)}
+  .side-link{transition:background .2s ease,color .2s ease,transform .2s ease}
+  .side-link:active{transform:scale(.98)}
+  .side-link.active{background:linear-gradient(135deg,var(--navy-2),var(--navy));box-shadow:0 16px 32px -16px rgba(7,22,51,.6)}
+  .side-user{background:var(--bg-soft)}
+  .avatar{box-shadow:0 10px 22px -10px rgba(0,87,255,.65)}
+  .app-main{max-width:1160px}
+  .app-head h2{letter-spacing:-.03em}
+  .icon-btn{transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+  .icon-btn:hover{border-color:#c4d7f8;box-shadow:var(--shadow-sm);transform:translateY(-1px)}
+  .panel{border-radius:30px;transition:box-shadow .25s ease,border-color .25s ease}
+  .panel:hover{border-color:#d7e3f7}
+  .panel h3{letter-spacing:-.015em;font-size:17.5px}
+  .credit-panel{background:linear-gradient(140deg,#0d2a63,var(--navy) 74%);box-shadow:0 34px 70px -30px rgba(7,22,51,.65)}
+  .credit-panel::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,rgba(255,255,255,.12),transparent 46%)}
+  .credit-panel .cp-amount{letter-spacing:-.035em}
+  .credit-panel .cp-row>div+div{border-left:1px solid rgba(255,255,255,.16);padding-left:36px}
+  .credit-panel .meter{height:14px}
+  .meter i{transition:width .7s cubic-bezier(.22,.8,.3,1)}
+  .stat-panel .sp-amount{letter-spacing:-.03em}
+  .quick-action{position:relative;overflow:hidden;border-radius:22px;
+    transition:border-color .22s ease,transform .22s ease,box-shadow .22s ease}
+  .quick-action::after{content:"→";position:absolute;top:16px;right:18px;font-weight:800;color:var(--blue);
+    opacity:0;transform:translateX(-4px);transition:opacity .22s ease,transform .22s ease}
+  .quick-action:hover{border-color:#b9d0fb;box-shadow:var(--shadow-sm)}
+  .quick-action:hover::after{opacity:1;transform:none}
+  .quick-action:active{transform:scale(.98)}
+  .quick-action .qa-ic{transition:transform .22s ease}
+  .quick-action:hover .qa-ic{transform:scale(1.07)}
+
+  /* Transactions, filters, analytics */
+  .tx{border-radius:16px;padding-left:10px;padding-right:10px;margin:0 -10px;transition:background .2s ease}
+  .tx:hover{background:var(--bg-soft)}
+  .tx-ava{box-shadow:inset 0 0 0 1px rgba(7,22,51,.05)}
+  .tx-amt span{color:var(--faint);font-size:12px;font-weight:700}
+  .filter-chip{transition:all .18s ease}
+  .filter-chip:hover{border-color:#c4d7f8;color:var(--navy)}
+  .filter-chip.active{background:linear-gradient(180deg,var(--navy-2),var(--navy));box-shadow:0 12px 26px -14px rgba(7,22,51,.6)}
+  .filter-chip.active:hover,.pill.selected:hover,.side-link.active:hover{color:#fff}
+  .seg button.active:hover{color:var(--navy)}
+  .bottom-nav button.active:hover{color:var(--blue)}
+  .pill.selected:hover{border-color:var(--navy)}
+  .amount-choices button.selected:hover{color:var(--blue)}
+  .search-wrap input{transition:border-color .2s ease,box-shadow .2s ease}
+  .search-wrap input:hover{border-color:#c4d7f8}
+  .empty-state{border:1.5px dashed #c9d9f6;border-radius:24px;background:var(--bg-soft);margin-top:14px}
+  .skeleton{border:1px solid var(--line)}
+  .seg{border:1px solid #dbe7ff}
+  .seg button{transition:all .2s ease}
+  .cat-row{transition:background .2s ease,transform .2s ease;min-height:0}
+  .cat-row:hover{transform:translateX(3px)}
+  .insight{border:1px solid #dbe7ff}
+  .donut-box svg{filter:drop-shadow(0 14px 24px rgba(7,22,51,.14))}
+  .chart-tip{border:1px solid rgba(255,255,255,.16);border-radius:14px}
+  .bar-rect{transition:opacity .15s ease,filter .15s ease}
+  .bar-rect:hover{filter:brightness(1.08)}
+
+  /* Card tab & limits */
+  .limit-ctl{background:var(--bg-soft);border:1px solid var(--line);border-radius:22px;padding:20px}
+  .limit-ctl input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
+  .limit-ctl input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#2f7bff,#bcd2ff)}
+  .limit-ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;
+    background:#fff;border:3px solid var(--blue);box-shadow:0 6px 16px -6px rgba(0,87,255,.65);cursor:pointer}
+  .limit-ctl input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#2f7bff,#bcd2ff)}
+  .limit-ctl input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--blue);
+    box-shadow:0 6px 16px -6px rgba(0,87,255,.65);cursor:pointer}
+
+  /* Modal, toast, success & loading states */
+  .modal{box-shadow:0 44px 100px -36px rgba(7,22,51,.6);position:relative}
+  .modal::before{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:44px;height:5px;
+    border-radius:99px;background:var(--sky-2)}
+  .modal h3{letter-spacing:-.02em;padding-top:8px}
+  .amount-choices button{transition:all .18s ease}
+  .amount-choices button:hover{border-color:#c4d7f8;transform:translateY(-2px)}
+  .amount-choices button.selected{box-shadow:0 14px 30px -16px rgba(0,87,255,.55)}
+  .toast{border:1px solid rgba(255,255,255,.16);border-radius:18px}
+  .toast svg{box-sizing:content-box;padding:5px;background:rgba(18,185,129,.22);border-radius:50%}
+
+  /* ---------- Tablet ---------- */
+  /* Landing nav: logo + links + both CTAs need ~989px, so below the
+     1020px tablet breakpoint the links and "View dashboard" move into
+     the burger menu (which already contains both) while the primary
+     "Check eligibility" CTA stays visible in the bar. Desktop above
+     1020px and mobile at 760px and below are unchanged. */
+  @media(min-width:761px) and (max-width:1020px){
+    .nav-in{gap:16px}
+    .nav-links{display:none}
+    .nav-cta{margin-left:auto}
+    .nav-cta .btn-ghost{display:none}
+    .nav-burger{display:grid;margin-left:0}
+  }
+  @media(min-width:1021px){
+    .mobile-menu{display:none}
+  }
+  @media(min-width:861px) and (max-width:1020px){
+    .hero-in{padding-top:64px}
+    .hero-visual{margin:0 auto;width:100%}
+    .bento-card.b-wide{grid-column:span 6}
+    .bento-card.b-narrow,.bento-card:nth-child(3),.bento-card:nth-child(4){grid-column:span 3}
+    .bento-card:nth-child(5){grid-column:span 3;display:block}
+    .bento-card:nth-child(5) .split-demo{margin-top:22px}
+    .sec-grid{grid-template-columns:repeat(3,1fr)}
+    .security{padding:72px 0}
+    .control-card{max-width:720px}
+    .span-4{grid-column:span 4}.span-5{grid-column:span 5}
+    .span-7{grid-column:span 7}.span-8{grid-column:span 8}
+    .quick-grid{grid-template-columns:repeat(4,1fr)}
+    .app-main{padding:32px 28px 128px}
+  }
+  @media(min-width:761px) and (max-width:860px){
+    .hero-visual{margin:0 auto;width:100%}
+    .bento-card.b-wide{grid-column:span 6}
+    .bento-card.b-narrow,.bento-card:nth-child(3),.bento-card:nth-child(4),.bento-card:nth-child(5){grid-column:span 3}
+    .bento-card:nth-child(5){display:block}
+    .bento-card:nth-child(5) .split-demo{margin-top:22px}
+    .sec-grid{grid-template-columns:repeat(3,1fr)}
+    .security{padding:68px 0}
+    .control-card{max-width:680px}
+  }
+
+  /* Floating bottom navigation on tablet & mobile */
+  @media(max-width:1020px){
+    .bottom-nav{left:12px;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 54px -22px rgba(7,22,51,.45);
+      padding:8px 8px}
+    .bottom-nav button{transition:background .2s ease,color .2s ease}
+    .bottom-nav button:active{transform:scale(.96)}
+    .toast{bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+
+  /* ---------- Mobile ---------- */
+  @media(max-width:760px){
+    .wrap{padding:0 20px}
+    .hero-in{padding:52px 20px 76px;gap:52px}
+    .hero h1{font-size:clamp(40px,11.5vw,52px)}
+    .hero-sub{font-size:17px}
+    .hero-ctas .btn{flex:1 1 100%}
+    .hero-stats b{font-size:18px}
+    .hero-stats span{font-size:12px}
+    .hero-visual{min-height:462px}
+    .fiora-card{width:94%;left:0}
+    .float-chip{padding:10px 13px;font-size:13px;border-radius:15px}
+    .fc-util{right:0;top:-6px}
+    .fc-bill{bottom:25%}
+    .mini-panel{width:84%;padding:19px;border-radius:23px}
+    section{padding:68px 0}
+    .sec-head{margin-bottom:38px}
+    .steps{grid-template-columns:1fr;gap:14px}
+    .step{padding:24px 22px}
+    .bento-card{padding:26px 24px;border-radius:26px}
+    .bento-card:nth-child(3),.bento-card:nth-child(4),.bento-card:nth-child(5){grid-column:span 6}
+    .bento-card:nth-child(5){display:block}
+    .bento-card:nth-child(5) .split-demo{margin-top:22px}
+    .control-card{padding:24px 20px;border-radius:26px}
+    .security{padding:64px 0}
+    .sec-card{padding:24px}
+    .faq-q{padding:20px;font-size:15.5px}
+    .faq-a p{padding:0 20px 22px}
+    .cta{padding:64px 20px}
+    .foot-grid{gap:32px 24px}
+    .foot-brand{grid-column:span 2}
+    .ob-panel{padding-top:34px}
+    .ob-card{padding:26px 20px;border-radius:26px}
+    .ob-actions .btn{padding:16px 18px}
+    .reveal{padding:52px 18px 64px}
+    .reveal-actions{flex-direction:column;align-items:stretch;max-width:440px;margin-left:auto;margin-right:auto}
+    .app-main{padding:24px 16px 124px}
+    .app-head{gap:16px;margin-bottom:24px}
+    .head-actions{width:100%}
+    .head-actions .btn{flex:1}
+    .head-actions .icon-btn{flex:none}
+    .panel{padding:23px 19px;border-radius:26px}
+    .credit-panel .cp-row{gap:18px}
+    .credit-panel .cp-row>div+div{padding-left:18px}
+    .quick-grid{gap:10px}
+    .quick-action{padding:17px 13px;border-radius:19px}
+    .tx{gap:11px;padding-left:4px;padding-right:4px;margin:0 -4px}
+    .tx-ava{width:42px;height:42px;border-radius:13px}
+    .tx b{font-size:14.5px}
+    .tx span{font-size:12px}
+    .tx-amt b{font-size:14px}
+    .search-wrap{max-width:none;flex:1 1 100%}
+    .donut-box{width:172px;height:172px}
+    .cat-list{min-width:0}
+    .amount-choices button{padding:14px 4px;font-size:14px}
+    .modal{padding:30px 22px;padding-bottom:max(30px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+    .toast{width:calc(100vw - 32px);justify-content:center;text-align:center}
+    .limit-ctl{padding:18px}
+  }
+  @media(max-width:420px){
+    .hero-stats div+div{padding-left:10px}
+    .hero-stats b{font-size:16px}
+    .fc-bill small{display:none}
+    .credit-panel .cp-row b{font-size:16px}
+    .quick-action b{font-size:14px}
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    .ticker-track,.fc-util,.fc-bill{animation:none!important}
+    .fiora-card,.btn,.bento-card,.step,.sec-card,.quick-action{transition:none!important}
+  }
+  @media print{
+    .nav,.ticker,.bottom-nav,.toast,.modal-back,.chart-tip,.hero-ctas,.cta{display:none!important}
+    section{padding:36px 0}
+    .security,.cta{margin:0}
+  }
+</style>
+<script>
+"use strict";
+/* Polish interactions: nav shadow, gentle card tilt, ARIA state sync.
+   All are decorative/accessibility enhancements; they do not touch
+   demo data, payments, persistence or routing. */
+(function polish(){
+  var nav = document.querySelector(".nav");
+  if (nav){
+    var onScroll = function(){ nav.classList.toggle("scrolled", window.scrollY > 8); };
+    window.addEventListener("scroll", onScroll, { passive:true });
+    onScroll();
+  }
+
+  var finePointer = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (finePointer && !reduced){
+    var cards = [document.querySelector(".hero-visual .fiora-card"), document.getElementById("myCardVisual")];
+    cards.forEach(function(card){
+      if (!card) return;
+      var base = card.closest(".hero-visual") ? -5 : 0;
+      card.addEventListener("pointermove", function(e){
+        var r = card.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5;
+        var y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = "perspective(1100px) rotate(" + base + "deg) rotateY(" +
+          (x * 7).toFixed(2) + "deg) rotateX(" + (-y * 7).toFixed(2) + "deg) translateY(-3px)";
+      });
+      card.addEventListener("pointerleave", function(){ card.style.transform = ""; });
+    });
+  }
+
+  function syncPressed(selector, activeClass){
+    document.querySelectorAll(selector).forEach(function(el){
+      el.setAttribute("aria-pressed", el.classList.contains(activeClass) ? "true" : "false");
+    });
+  }
+  function syncAll(){
+    syncPressed("[data-pill-group] .pill", "selected");
+    syncPressed("#txFilters .filter-chip[data-filter]", "active");
+    document.querySelectorAll("[data-period]").forEach(function(el){
+      el.setAttribute("aria-selected", el.classList.contains("active") ? "true" : "false");
+    });
+  }
+  document.addEventListener("click", function(){ setTimeout(syncAll, 0); });
+  syncAll();
+})();
+</script>
+</body>
+</html>
