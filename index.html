@@ -596,6 +596,7 @@
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav-cta">
+        <button class="btn btn-ghost" id="authNavBtn">Log in</button>
         <button class="btn btn-ghost" data-action="open-dashboard">View dashboard</button>
         <button class="btn btn-primary" data-action="start-onboarding">Check eligibility</button>
       </div>
@@ -606,6 +607,7 @@
       <a href="#security">Security</a><a href="#faq">FAQ</a>
       <button class="btn btn-primary" data-action="start-onboarding">Check eligibility</button>
       <button class="btn btn-ghost" data-action="open-dashboard">View dashboard demo</button>
+      <button class="btn btn-ghost" id="authMobileBtn">Log in</button>
     </div>
   </header>
 
@@ -1100,6 +1102,7 @@
         <div><b id="sideName">Aarav Sharma</b><span>Sample account</span></div>
       </div>
       <button class="side-link" data-action="reset-demo" style="margin-top:14px"><svg><use href="#i-refresh"/></svg>Reset demo</button>
+      <button class="side-link" id="authSideBtn">Log in</button>
       <button class="side-link" data-nav="landing"><svg><use href="#i-exit"/></svg>Back to site</button>
     </aside>
 
@@ -2870,6 +2873,457 @@ setStep(0);
   }
   document.addEventListener("click", function(){ setTimeout(syncAll, 0); });
   syncAll();
+})();
+</script>
+<!-- ============================================================
+     Supabase integration layer (added 2026-12-22)
+     Optional authenticated mode on top of the unchanged demo.
+     - Demo mode (signed out): exactly as before — Aarav Sharma
+       sample data, localStorage persistence, Reset demo. Nothing
+       is sent to Supabase.
+     - Signed-in mode: the user's own seeded SAMPLE account is
+       loaded from Supabase (profiles / accounts / transactions /
+       card_settings) under Row Level Security, and changes
+       (bill payments, card controls, spending limits, onboarding)
+       are written back to that user's rows only.
+     Only the project URL and publishable key are used here; both
+     are public by design and safe in frontend code because RLS
+     protects every table. No secret keys, no real money, no real
+     lending, no sensitive financial data.
+     ============================================================ -->
+<style>
+  .auth-tabs{display:flex;gap:8px;background:var(--sky);border-radius:14px;padding:5px;margin:18px 0 4px}
+  .auth-tabs button{flex:1;border:0;background:transparent;padding:11px;border-radius:10px;font:inherit;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer}
+  .auth-tabs button.active{background:#fff;color:var(--navy);box-shadow:0 4px 14px -6px rgba(7,22,51,.25)}
+  .auth-note{background:var(--sky);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--muted);line-height:1.55;margin-top:16px}
+  .auth-error{display:none;background:#fdecec;color:#b4232a;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.5;margin-top:14px}
+  .auth-error.show{display:block}
+  .auth-success{display:none;background:#e6f7f0;color:#0a7a56;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.5;margin-top:14px}
+  .auth-success.show{display:block}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://tqchiyryohojzegfgrja.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nCsCMM_rUGeqgWK1_6cxrg_XIn-FbmZ";
+
+  var sb = null;
+  try {
+    if (window.supabase && window.supabase.createClient)
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  } catch (e) { sb = null; }
+
+  var authUser = null;        // Supabase auth user when signed in, else null (demo mode)
+  var lastSynced = null;      // snapshot of what Supabase already holds
+  var syncTimer = null;
+
+  /* ---------- persistence routing ----------
+     Demo mode: original saveDemo() writes to localStorage, unchanged.
+     Signed-in mode: localStorage is never touched with account data;
+     changes are diffed against the last synced snapshot and written
+     to the user's own Supabase rows instead. */
+  var origSaveDemo = saveDemo;
+  saveDemo = function(){
+    if (!authUser) { origSaveDemo(); return; }
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncToSupabase, 500);
+  };
+
+  function snapshot(){
+    return {
+      outstanding: DATA.outstanding,
+      txCount: DATA.transactions.length,
+      topTx: DATA.transactions[0] ? JSON.stringify(DATA.transactions[0]) : "",
+      cardControls: JSON.stringify(state.cardControls),
+      limits: JSON.stringify(state.limits),
+      onboarded: state.onboarded,
+      form: JSON.stringify(collectForm())
+    };
+  }
+
+  /* Actual-schema note: accounts.user_id / card_settings.user_id uniqueness
+     is not assumed, so writes update first and insert only if no row. */
+  function updateOrInsert(table, keyCol, keyVal, payload){
+    return sb.from(table).update(payload).eq(keyCol, keyVal).select(keyCol)
+      .then(function(r){
+        if (r.error) throw r.error;
+        if (r.data && r.data.length) return r;
+        var row = {}; row[keyCol] = keyVal;
+        Object.keys(payload).forEach(function(k){ row[k] = payload[k]; });
+        return sb.from(table).insert(row).select(keyCol).then(function(r2){
+          if (r2.error) throw r2.error;
+          return r2;
+        });
+      });
+  }
+
+  var syncInFlight = false, syncQueued = false;
+  function syncToSupabase(){
+    if (!sb || !authUser || !lastSynced) return;
+    if (syncInFlight){ syncQueued = true; return; }
+    var now = snapshot(), uid = authUser.id;
+    var isPayment = now.outstanding !== lastSynced.outstanding &&
+      now.txCount > lastSynced.txCount && DATA.transactions[0];
+    var payTx = isPayment ? DATA.transactions[0] : null;
+    var jobs = [];
+    /* Payment safety (frontend-only, NOT atomic): insert the transaction
+       record FIRST, then update the account balance. If the balance
+       update fails, delete the just-inserted row (compensating rollback)
+       and re-fetch server state to reconcile the UI. True atomicity
+       needs the optional record_demo_payment() RPC (separate SQL). */
+    var paymentJob = null;
+    if (isPayment){
+      paymentJob = sb.from("transactions").insert({
+        user_id: uid, merchant: payTx.merchant, category: payTx.category,
+        amount: payTx.amount, transaction_date: new Date().toISOString()
+      }).select("id").single().then(function(ins){
+        if (ins.error) throw ins.error;
+        return sb.from("accounts")
+          .update({ outstanding: now.outstanding, updated_at: new Date().toISOString() })
+          .eq("user_id", uid).select("user_id").then(function(upd){
+            if (upd.error || !upd.data || !upd.data.length){
+              return sb.from("transactions").delete().eq("id", ins.data.id)
+                .then(function(){ throw (upd.error || new Error("account row missing")); });
+            }
+          });
+      });
+      jobs.push(paymentJob);
+    } else if (now.outstanding !== lastSynced.outstanding){
+      jobs.push(updateOrInsert("accounts", "user_id", uid, {
+        credit_limit: DATA.limit, outstanding: now.outstanding,
+        billing_cycle_start: 21, billing_cycle_end: 20, due_day: 5,
+        updated_at: new Date().toISOString()
+      }));
+    }
+    if (now.cardControls !== lastSynced.cardControls || now.limits !== lastSynced.limits){
+      jobs.push(updateOrInsert("card_settings", "user_id", uid, {
+        card_frozen: !!state.cardControls["Freeze card"],
+        online_payments_enabled: !!state.cardControls["Online payments"],
+        international_enabled: !!state.cardControls["International use"],
+        transaction_alerts_enabled: !!state.cardControls["Transaction alerts"],
+        online_limit: state.limits.limitOnline,
+        atm_limit: state.limits.limitAtm,
+        international_limit: state.limits.limitIntl,
+        updated_at: new Date().toISOString()
+      }));
+    }
+    if (now.onboarded !== lastSynced.onboarded || now.form !== lastSynced.form){
+      var f = collectForm();
+      /* profiles has only id/full_name/email/city/created_at: employment,
+         income and onboarding-completed state are UI-only, not persisted. */
+      jobs.push(updateOrInsert("profiles", "id", uid, {
+        full_name: f.fullName || state.user.fullName || null,
+        email: authUser.email || null,
+        city: f.city || null
+      }));
+    }
+    if (!jobs.length) return;
+    syncInFlight = true;
+    Promise.all(jobs).then(function(){
+      lastSynced = now;
+    }).catch(function(){
+      toast("Could not save to your account — reloading your saved data.");
+      if (authUser) loadAccount(authUser).catch(function(){});
+    }).then(function(){
+      syncInFlight = false;
+      if (syncQueued){ syncQueued = false; syncToSupabase(); }
+    });
+  }
+
+  /* ---------- mode switching ---------- */
+  function fmtTxDate(iso){
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    var h = d.getHours(), m = ("0" + d.getMinutes()).slice(-2);
+    var ap = h >= 12 ? "pm" : "am"; h = h % 12 || 12;
+    return d.getDate() + " " + months[d.getMonth()] + ", " + h + ":" + m + " " + ap;
+  }
+
+  function refreshAuthUI(){
+    var label = authUser ? "Log out" : "Log in";
+    ["authNavBtn","authMobileBtn","authSideBtn"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.textContent = label;
+    });
+    /* Reset demo belongs to demo mode only. */
+    $$('[data-action="reset-demo"]').forEach(function(el){
+      el.style.display = authUser ? "none" : "";
+    });
+    var sub = document.querySelector(".side-user span:last-child");
+    if (sub) sub.textContent = authUser ? "Your sample account" : "Sample account";
+  }
+
+  var loadInFlight = null;
+  function loadAccount(user){
+    /* getSession + onAuthStateChange can both fire: never load/seed twice. */
+    if (loadInFlight && loadInFlight.uid === user.id) return loadInFlight.promise;
+    var promise = loadAccountInner(user);
+    loadInFlight = { uid: user.id, promise: promise };
+    promise.then(function(){ loadInFlight = null; }, function(){ loadInFlight = null; });
+    return promise;
+  }
+  function loadAccountInner(user){
+    var uid = user.id;
+    return Promise.all([
+      sb.from("profiles").select("*").eq("id", uid).maybeSingle(),
+      sb.from("accounts").select("*").eq("user_id", uid).maybeSingle(),
+      sb.from("transactions").select("*").eq("user_id", uid).order("transaction_date", { ascending: false }),
+      sb.from("card_settings").select("*").eq("user_id", uid).maybeSingle()
+    ]).then(function(res){
+      var profile = res[0].data, account = res[1].data,
+          txs = res[2].data || [], card = res[3].data;
+      if (res.some(function(r){ return r.error; })) throw new Error("load failed");
+      /* Self-heal: if the signup trigger did not run (or rows were
+         deleted), create this user's own rows under RLS and reload. */
+      if (!profile || !account || !card || !txs.length){
+        var seedName = (user.user_metadata &&
+          (user.user_metadata.display_name || user.user_metadata.full_name)) || "Fiora user";
+        var heal = [];
+        if (!profile) heal.push(sb.from("profiles").insert(
+          { id: uid, full_name: seedName, email: user.email || null }));
+        if (!account) heal.push(sb.from("accounts").insert(
+          { user_id: uid, credit_limit: 150000, outstanding: 42380,
+            billing_cycle_start: 21, billing_cycle_end: 20, due_day: 5 }));
+        if (!card) heal.push(sb.from("card_settings").insert(
+          { user_id: uid, card_frozen: false, international_enabled: true,
+            online_payments_enabled: true, transaction_alerts_enabled: true,
+            online_limit: 50000, atm_limit: 25000, international_limit: 75000 }));
+        if (!txs.length) heal.push(sb.from("transactions").insert(
+          DEFAULT_DEMO.transactions.map(function(t, i){
+            return { user_id: uid, merchant: t.merchant, category: t.category,
+                     amount: t.amount,
+                     transaction_date: new Date(Date.now() - i * 86400000).toISOString() };
+          })));
+        return Promise.all(heal).then(function(hr){
+          if (hr.some(function(r){ return r && r.error; })) throw new Error("seed failed");
+          return loadAccountInner(user);
+        });
+      }
+
+      state.user.fullName = (profile && profile.full_name) ||
+        (user.user_metadata &&
+          (user.user_metadata.display_name || user.user_metadata.full_name)) || "Fiora user";
+      state.onboarded = false; /* no onboarding_completed column in profiles */
+      state.form = {};
+      if (profile){
+        if (profile.full_name) state.form.fullName = profile.full_name;
+        if (profile.city) state.form.city = profile.city;
+      }
+      if (account){
+        DATA.limit = Math.round(+account.credit_limit) || DATA.limit;
+        DATA.outstanding = Math.round(+account.outstanding);
+      }
+      if (txs.length){
+        DATA.transactions = txs.map(function(t){
+          return { merchant: t.merchant, category: t.category,
+                   date: fmtTxDate(t.transaction_date), amount: Math.round(+t.amount),
+                   status: (+t.amount > 0 ? "Credited" : "Completed") };
+        });
+      }
+      if (card){
+        state.cardControls = {
+          "Freeze card": !!card.card_frozen,
+          "International use": !!card.international_enabled,
+          "Online payments": !!card.online_payments_enabled,
+          "Transaction alerts": !!card.transaction_alerts_enabled
+        };
+        state.limits = {
+          limitOnline: Math.round(+card.online_limit),
+          limitAtm: Math.round(+card.atm_limit),
+          limitIntl: Math.round(+card.international_limit)
+        };
+      }
+      state.demoPayments = 0;
+      lastSynced = snapshot();
+      applyDemoToUI();
+      syncUserUI();
+      if (state.dashLoaded && typeof renderDashboard === "function") renderDashboard();
+      refreshAuthUI();
+    });
+  }
+
+  function restoreDemo(){
+    var fresh = JSON.parse(JSON.stringify(DEFAULT_DEMO));
+    DATA.limit = 150000;
+    DATA.outstanding = fresh.outstanding;
+    DATA.transactions = fresh.transactions;
+    state.cardControls = fresh.cardControls;
+    state.limits = fresh.limits;
+    state.user = { fullName: "Aarav Sharma" };
+    state.form = {};
+    state.demoPayments = 0;
+    state.onboarded = false;
+    loadDemo();               /* re-apply this browser's saved demo state */
+    applyDemoToUI();
+    syncUserUI();
+    if (state.dashLoaded && typeof renderDashboard === "function") renderDashboard();
+    refreshAuthUI();
+  }
+
+  function onSignedIn(user, announce){
+    authUser = user;
+    loadAccount(user).then(function(){
+      if (announce) toast("Welcome back, " + firstName() + " — your sample account is loaded.");
+    }).catch(function(){
+      toast("Signed in, but your account data could not be loaded. Demo data is shown for now.");
+      refreshAuthUI();
+    });
+  }
+  function onSignedOut(){
+    authUser = null;
+    lastSynced = null;
+    restoreDemo();
+  }
+
+  /* ---------- auth modal ---------- */
+  function authModal(mode){
+    if (!sb){
+      openModal('<h3 id="modalTitle">Sign-in unavailable</h3>' +
+        '<p class="modal-sub">The sign-in service could not be reached. The demo works fully without an account — please try again later.</p>' +
+        '<div class="ob-actions"><button class="btn btn-primary" onclick="closeModal()">Continue with demo</button></div>');
+      return;
+    }
+    var isSignup = mode === "signup";
+    openModal(
+      '<h3 id="modalTitle">' + (isSignup ? "Create your account" : "Welcome back") + '</h3>' +
+      '<p class="modal-sub">Your own sample account, saved securely. Still a prototype — sample data only, no real money or lending.</p>' +
+      '<div class="auth-tabs" role="tablist">' +
+        '<button type="button" id="authTabLogin" class="' + (isSignup ? "" : "active") + '">Log in</button>' +
+        '<button type="button" id="authTabSignup" class="' + (isSignup ? "active" : "") + '">Sign up</button>' +
+      '</div>' +
+      '<form id="authForm" novalidate>' +
+        (isSignup
+          ? '<div class="field"><label for="authName">Your name</label><input id="authName" type="text" autocomplete="name" placeholder="e.g. Priya Nair"><p class="err">Please enter your name.</p></div>'
+          : '') +
+        '<div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><p class="err">Enter a valid email address.</p></div>' +
+        '<div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="' +
+          (isSignup ? "new-password" : "current-password") + '" placeholder="At least 6 characters"><p class="err">Password must be at least 6 characters.</p></div>' +
+        '<div class="auth-error" id="authError" role="alert"></div>' +
+        '<div class="auth-success" id="authSuccess" role="status"></div>' +
+        '<div class="ob-actions" style="margin-top:22px">' +
+          '<button type="button" class="btn btn-ghost" onclick="closeModal()">Use demo instead</button>' +
+          '<button type="submit" class="btn btn-primary" id="authSubmit">' + (isSignup ? "Create account" : "Log in") + '</button>' +
+        '</div>' +
+      '</form>' +
+      '<div class="auth-note">Never enter real PAN, Aadhaar, banking credentials or card numbers. ' +
+      (isSignup ? "We’ll email you a confirmation link before your first login." : "New here? Switch to Sign up above.") + '</div>'
+    );
+    $("#authTabLogin").addEventListener("click", function(){ authModal("login"); });
+    $("#authTabSignup").addEventListener("click", function(){ authModal("signup"); });
+    $("#authForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      submitAuth(isSignup);
+    });
+  }
+
+  function fieldError(id, bad){
+    var el = document.getElementById(id);
+    if (el && el.closest(".field")) el.closest(".field").classList.toggle("error", !!bad);
+    return !bad;
+  }
+  function showAuthError(msg){
+    var box = $("#authError"); if (!box) return;
+    box.textContent = msg; box.classList.add("show");
+    var ok = $("#authSuccess"); if (ok) ok.classList.remove("show");
+  }
+  function showAuthSuccess(msg){
+    var box = $("#authSuccess"); if (!box) return;
+    box.textContent = msg; box.classList.add("show");
+    var err = $("#authError"); if (err) err.classList.remove("show");
+  }
+
+  function submitAuth(isSignup){
+    var email = ($("#authEmail").value || "").trim();
+    var password = $("#authPassword").value || "";
+    var name = isSignup ? ($("#authName").value || "").trim() : "";
+    var valid = true;
+    if (isSignup) valid = fieldError("authName", name.length < 2) && valid;
+    valid = fieldError("authEmail", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) && valid;
+    valid = fieldError("authPassword", password.length < 6) && valid;
+    if (!valid) return;
+
+    var btn = $("#authSubmit");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> ' + (isSignup ? "Creating account…" : "Logging in…");
+    var done = function(){ btn.disabled = false; btn.textContent = isSignup ? "Create account" : "Log in"; };
+
+    if (isSignup){
+      sb.auth.signUp({
+        email: email, password: password,
+        options: { data: { display_name: name },
+                   emailRedirectTo: "https://fiora-one-kohl.vercel.app" }
+      }).then(function(res){
+        done();
+        if (res.error){ showAuthError(friendlyError(res.error)); return; }
+        if (res.data && res.data.session){
+          closeModal();
+          onSignedIn(res.data.session.user, true);
+          showView("app");
+        } else {
+          showAuthSuccess("Account created. Please check your email (" + email +
+            ") and click the confirmation link, then come back and log in.");
+          btn.textContent = "Confirmation email sent";
+          btn.disabled = true;
+        }
+      }).catch(function(){ done(); showAuthError("Could not reach the sign-in service. Please check your connection and try again."); });
+    } else {
+      sb.auth.signInWithPassword({ email: email, password: password }).then(function(res){
+        done();
+        if (res.error){ showAuthError(friendlyError(res.error)); return; }
+        closeModal();
+        onSignedIn(res.data.user, true);
+        showView("app");
+      }).catch(function(){ done(); showAuthError("Could not reach the sign-in service. Please check your connection and try again."); });
+    }
+  }
+
+  function friendlyError(err){
+    var m = (err && err.message) || "Something went wrong. Please try again.";
+    if (/email not confirmed/i.test(m))
+      return "Your email isn’t confirmed yet. Please click the confirmation link we emailed you, then log in.";
+    if (/invalid login credentials/i.test(m))
+      return "Incorrect email or password. Please check both and try again.";
+    if (/already registered|already exists/i.test(m))
+      return "An account with this email already exists. Try logging in instead.";
+    if (/rate limit|too many/i.test(m))
+      return "Too many attempts. Please wait a few minutes and try again.";
+    return m;
+  }
+
+  function handleAuthButton(){
+    if (!authUser){ authModal("login"); return; }
+    if (!sb){ onSignedOut(); return; }
+    sb.auth.signOut().then(function(){
+      onSignedOut();
+      toast("Logged out — you’re back in the demo.");
+      showView("landing");
+    }).catch(function(){
+      onSignedOut();
+      toast("Logged out — you’re back in the demo.");
+      showView("landing");
+    });
+  }
+  ["authNavBtn","authMobileBtn","authSideBtn"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("click", handleAuthButton);
+  });
+
+  /* ---------- session restore ---------- */
+  refreshAuthUI();
+  if (sb){
+    sb.auth.getSession().then(function(res){
+      var session = res && res.data && res.data.session;
+      if (session && session.user) onSignedIn(session.user, false);
+    }).catch(function(){ /* demo mode continues unaffected */ });
+    sb.auth.onAuthStateChange(function(event, session){
+      if (event === "SIGNED_IN" && session && session.user && !authUser)
+        onSignedIn(session.user, false);
+      if (event === "SIGNED_OUT" && authUser) onSignedOut();
+    });
+  }
+
 })();
 </script>
 </body>
