@@ -6,6 +6,8 @@
 
 **Credit that grows with you.**
 
+🚀 **Live demo:** [fiora-one-kohl.vercel.app](https://fiora-one-kohl.vercel.app)
+
 Fiora.1 is a premium Indian fintech credit-management **UI/UX prototype** that explores how a credit card experience could feel clearer, calmer and more transparent — from first landing page to a fully interactive dashboard. It is a frontend-only design and development project built entirely with local sample data.
 
 > ⚠️ **Prototype disclaimer:** Fiora.1 is a design prototype, **not a real bank, NBFC or lender**, and not a production banking application. There is no backend, no authentication, no payment gateway and no real lending or money movement. Every name, figure, card and transaction shown (including the sample user *Aarav Sharma* and the ₹1,50,000 sample credit limit) is fictional demo data. Never enter real PAN, Aadhaar, banking credentials or other sensitive financial information into this prototype.
